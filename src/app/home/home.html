@@ -1,4 +1,4 @@
-<!-- ═══════════ NAVBAR ═══════════ -->
+<!-- ═══════════ HEADER ═══════════ -->
 <nav class="navbar">
   <div class="nav-inner">
     <div class="brand" (click)="scrollTo('hero')">
@@ -8,6 +8,7 @@
 
     <div class="nav-links" [class.open]="mobileMenuOpen">
       <a (click)="scrollTo('features')">Features</a>
+      <a (click)="scrollTo('auctions')">Auctions</a>
       <a (click)="scrollTo('packages')">Packages</a>
       <a (click)="scrollTo('support')">Support</a>
       <a (click)="scrollTo('contact')">Contact</a>
@@ -25,14 +26,6 @@
 
 <!-- ═══════════ HERO ═══════════ -->
 <section class="hero" id="hero">
-  <!-- Animated sports orbs -->
-  <div class="orb orb-1">⚽</div>
-  <div class="orb orb-2">🏏</div>
-  <div class="orb orb-3">🏆</div>
-  <div class="orb orb-4">🎯</div>
-  <div class="orb orb-5">🏅</div>
-  <div class="orb orb-6">⚡</div>
-
   <div class="hero-content">
     <div class="hero-badge">
       <span>✅ Proven in Multiple Real Sport Auctions Across India</span>
@@ -58,33 +51,104 @@
 
   <div class="hero-visual">
     <div class="auction-card-demo">
-      <div class="demo-header">LIVE AUCTION</div>
+      <div class="demo-header">
+        <span class="demo-live"><span class="live-dot"></span> LIVE AUCTION</span>
+        <span class="demo-round">PLAYER 08</span>
+      </div>
       <div class="demo-player">
-        <div class="demo-avatar">🧑‍🤝‍🧑</div>
+        <img
+          class="demo-photo"
+          src="assets/images/cricketer-cartoon.svg"
+          alt="Cartoon illustration of a cricketer"
+        />
         <div class="demo-info">
           <div class="demo-name">Rahul Sharma</div>
           <div class="demo-role">All-Rounder · Age 24</div>
         </div>
       </div>
       <div class="demo-bid">
-        <span class="bid-label">Current Bid</span>
+        <span class="bid-label">CURRENT HIGH BID</span>
         <span class="bid-amount">₹ 8,50,000</span>
       </div>
-      <div class="demo-teams">
-        <div class="demo-team t1">🔵 Royal XI</div>
-        <div class="demo-vs">VS</div>
-        <div class="demo-team t2">🔴 Thunder FC</div>
+      <div class="demo-bidding-label">BIDDING TEAMS</div>
+      <div class="demo-teams" aria-label="Royal XI and Thunder FC are bidding">
+        <div class="demo-team">
+          <span class="team-mark">R</span>
+          <span class="team-details"><strong>Royal XI</strong><small>₹ 8,25,000</small></span>
+        </div>
+        <span class="demo-clash" aria-label="versus">⚡</span>
+        <div class="demo-team">
+          <span class="team-mark">T</span>
+          <span class="team-details"><strong>Thunder FC</strong><small>₹ 8,50,000</small></span>
+        </div>
       </div>
-      <div class="demo-pulse">BIDDING IN PROGRESS…</div>
+      <div class="demo-pulse"><span class="live-dot"></span> BIDDING IN PROGRESS</div>
     </div>
   </div>
 
+</section>
+
+<!-- ═══════════ SAMPLE AUCTIONS ═══════════ -->
+<section class="auctions-section" id="auctions">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <span class="section-kicker">On the calendar</span>
+      <h2>Ongoing &amp; Upcoming Auctions</h2>
+      <p>See what’s happening today and what’s coming up next.</p>
+    </div>
+
+    <div class="auction-list">
+      @for (auction of auctions; track auction.name) {
+        <article class="auction-list-card reveal">
+          <div class="auction-date-block">
+            <span class="auction-calendar-icon" aria-hidden="true">▦</span>
+            <span>{{ auction.date }}</span>
+          </div>
+          <div class="auction-list-info">
+            <h3>{{ auction.name }}</h3>
+            <p><span aria-hidden="true">⌖</span> {{ auction.place }}</p>
+          </div>
+          <span class="auction-status" [class.live]="auction.status === 'Live'">
+            @if (auction.status === 'Live') { <span class="live-dot"></span> }
+            {{ auction.status }}
+          </span>
+        </article>
+      }
+    </div>
+    <p class="auction-demo-note">Sample auction listings for preview</p>
+  </div>
+</section>
+
+<!-- ═══════════ TRUST STRIP ═══════════ -->
+<section class="trust-section" aria-label="Platform highlights">
+  <div class="trust-banner reveal">
+    <div class="trust-item">
+      <span class="trust-icon">✅</span>
+      <span>Trusted in Multiple Auctions</span>
+    </div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">
+      <span class="trust-icon">🔒</span>
+      <span>Secure &amp; Verified Platform</span>
+    </div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">
+      <span class="trust-icon">⭐</span>
+      <span>99% Organiser Satisfaction</span>
+    </div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">
+      <span class="trust-icon">📞</span>
+      <span>24/7 Support Available</span>
+    </div>
+  </div>
 </section>
 
 <!-- ═══════════ FEATURES ═══════════ -->
 <section class="features-section" id="features">
   <div class="section-container">
     <div class="section-header reveal">
+      <span class="section-kicker">A complete auction toolkit</span>
       <h2>Everything You Need for a Flawless Auction</h2>
       <p>Bid Player handles the tech so you enjoy the game.</p>
     </div>
@@ -127,6 +191,7 @@
 <section class="packages-section" id="packages">
   <div class="section-container">
     <div class="section-header reveal">
+      <span class="section-kicker">Simple, transparent pricing</span>
       <h2>Pick the Right Package for Your Auction</h2>
       <p>Start free. Scale as you grow. We're with you every step.</p>
     </div>
@@ -209,6 +274,7 @@
 <section class="support-section" id="support">
   <div class="section-container">
     <div class="section-header reveal">
+      <span class="section-kicker">Here when you need us</span>
       <h2>We're With You Every Moment</h2>
       <p>From setup to the final bid — our team never leaves your side.</p>
     </div>
@@ -236,27 +302,6 @@
       </div>
     </div>
 
-    <div class="trust-banner reveal">
-      <div class="trust-item">
-        <span class="trust-icon">✅</span>
-        <span>Trusted in Multiple Auctions</span>
-      </div>
-      <div class="trust-divider"></div>
-      <div class="trust-item">
-        <span class="trust-icon">🔒</span>
-        <span>Secure &amp; Verified Platform</span>
-      </div>
-      <div class="trust-divider"></div>
-      <div class="trust-item">
-        <span class="trust-icon">⭐</span>
-        <span>99% Organiser Satisfaction</span>
-      </div>
-      <div class="trust-divider"></div>
-      <div class="trust-item">
-        <span class="trust-icon">📞</span>
-        <span>24/7 Support Available</span>
-      </div>
-    </div>
   </div>
 </section>
 

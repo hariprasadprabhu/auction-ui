@@ -80,6 +80,16 @@ export class Players implements OnInit {
       return Math.max(1, Math.ceil(this.filteredAndSortedPlayers.length / this.pageSize));
     }
 
+    get firstVisiblePlayer(): number {
+      return this.filteredAndSortedPlayers.length === 0
+        ? 0
+        : (this.currentPage - 1) * this.pageSize + 1;
+    }
+
+    get lastVisiblePlayer(): number {
+      return Math.min(this.currentPage * this.pageSize, this.filteredAndSortedPlayers.length);
+    }
+
     get paginatedPlayers(): Player[] {
       if (this.currentPage > this.totalPages) {
         this.currentPage = this.totalPages;

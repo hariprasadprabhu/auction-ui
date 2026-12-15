@@ -10,6 +10,34 @@ import { Router } from '@angular/router';
 export class Home implements AfterViewInit {
   mobileMenuOpen = false;
 
+  get auctions() {
+    const today = new Date();
+    const dateForOffset = (offset: number) =>
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+    const formatDate = (date: Date) =>
+      new Intl.DateTimeFormat('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(date);
+
+    return [
+      { name: 'Coastal Premier League', offset: 0, place: 'Mangaluru, Karnataka' },
+      { name: 'Northside Corporate Cup', offset: 3, place: 'Bengaluru, Karnataka' },
+      { name: 'City Strikers League', offset: 8, place: 'Mysuru, Karnataka' },
+    ].map(({ name, offset, place }) => {
+      const date = dateForOffset(offset);
+      const isToday = date.getTime() === dateForOffset(0).getTime();
+
+      return {
+        name,
+        place,
+        date: formatDate(date),
+        status: isToday ? 'Live' : 'Upcoming',
+      };
+    });
+  }
+
   constructor(private router: Router) {}
 
   ngAfterViewInit() {

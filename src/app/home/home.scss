@@ -1,26 +1,24 @@
 /* ══════════════════════════════════════
-   AUCTION DECK – HOME PAGE STYLES
-   Color palette matches existing app:
-   Primary gradient: #667eea → #764ba2
-   Accent (gold):    #f5a623
-   ══════════════════════════════════════ */
+  BID PLAYER – HOME PAGE STYLES
+  Unified palette: deep navy, clear blue, and soft neutral surfaces.
+  ══════════════════════════════════════ */
 
-$primary: #667eea;
-$primary-dark: #764ba2;
-$gold: #f5a623;
-$gold-dark: #e09212;
+$primary: #315f9f;
+$primary-dark: #17324f;
+$gold: #79a7e8;
+$gold-dark: #5b8fd4;
 $white: #ffffff;
-$bg-light: #f8f9ff;
-$text-dark: #1a1a2e;
-$text-mid: #444;
-$text-muted: #777;
+$bg-light: #f4f7fb;
+$text-dark: #172536;
+$text-mid: #465568;
+$text-muted: #718096;
 
 @mixin gradient {
-  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  background: linear-gradient(135deg, $primary-dark 0%, $primary 100%);
 }
 
 @mixin card-shadow {
-  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.12);
+  box-shadow: 0 10px 30px rgba(23, 50, 79, 0.08);
 }
 
 * {
@@ -67,8 +65,10 @@ $text-muted: #777;
   left: 0;
   right: 0;
   z-index: 999;
-  @include gradient;
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #e8edf3;
+  box-shadow: 0 4px 18px rgba(23, 50, 79, 0.06);
+  backdrop-filter: blur(14px);
 }
 
 .nav-inner {
@@ -105,7 +105,7 @@ $text-muted: #777;
   .brand-name {
     font-size: 1.5rem;
     font-weight: 800;
-    color: $white;
+    color: $primary-dark;
     letter-spacing: -0.5px;
   }
 
@@ -118,14 +118,14 @@ $text-muted: #777;
   gap: 28px;
 
   a {
-    color: rgba(255, 255, 255, 0.85);
+    color: $text-mid;
     text-decoration: none;
     font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
     transition: color 0.2s;
 
-    &:hover { color: $white; }
+    &:hover { color: $primary; }
   }
 }
 
@@ -137,36 +137,36 @@ $text-muted: #777;
 
 .btn-outline {
   padding: 8px 20px;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50px;
+  border: 1px solid #d5dfeb;
+  border-radius: 10px;
   background: transparent;
-  color: $white;
+  color: $primary-dark;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.25s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: $white;
+    background: #f2f6fb;
+    border-color: #b9c9dc;
   }
 }
 
 .btn-primary {
   padding: 8px 20px;
-  border-radius: 50px;
+  border-radius: 10px;
   border: none;
-  background: $gold;
-  color: $text-dark;
+  background: $primary-dark;
+  color: $white;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.25s;
 
   &:hover {
-    background: $gold-dark;
+    background: $primary;
     transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(245, 166, 35, 0.5);
+    box-shadow: 0 4px 16px rgba(23, 50, 79, 0.16);
   }
 }
 
@@ -183,7 +183,7 @@ $text-muted: #777;
     display: block;
     width: 26px;
     height: 3px;
-    background: $white;
+    background: $primary-dark;
     border-radius: 2px;
     transition: all 0.3s;
   }
@@ -191,15 +191,16 @@ $text-muted: #777;
 
 /* ─── HERO ──────────────────────────── */
 .hero {
-  @include gradient;
-  min-height: 100vh;
+  background: radial-gradient(ellipse at 82% 45%, #e4eef9 0%, transparent 33%), $bg-light;
+  min-height: 660px;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   overflow: hidden;
-  padding: 100px 24px 60px;
-  gap: 40px;
+  padding: 132px max(24px, calc((100% - 1120px) / 2)) 92px;
+  gap: clamp(40px, 8vw, 112px);
   flex-wrap: wrap;
 }
 
@@ -211,6 +212,8 @@ $text-muted: #777;
   animation: floatOrb 8s ease-in-out infinite;
   pointer-events: none;
   user-select: none;
+  filter: grayscale(1);
+  opacity: 0.08;
 
   &.orb-1 { top: 12%;  left: 6%;   animation-delay: 0s;    font-size: 3rem; }
   &.orb-2 { top: 22%;  right: 8%;  animation-delay: 1.2s;  font-size: 2.2rem; }
@@ -235,28 +238,27 @@ $text-muted: #777;
 
 .hero-badge {
   display: inline-block;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 50px;
-  padding: 6px 18px;
+  background: #e8f0f9;
+  border: 1px solid #d3e1f1;
+  border-radius: 8px;
+  padding: 8px 13px;
   font-size: 0.85rem;
-  color: $white;
+  color: $primary-dark;
   font-weight: 500;
   margin-bottom: 22px;
-  backdrop-filter: blur(6px);
   animation: fadeSlideDown 0.8s ease both;
 }
 
 .hero-title {
   font-size: clamp(2.2rem, 5vw, 3.4rem);
   font-weight: 900;
-  color: $white;
+  color: $primary-dark;
   line-height: 1.18;
   margin-bottom: 20px;
   animation: fadeSlideDown 0.9s ease both 0.1s;
 
   .gradient-text {
-    background: linear-gradient(90deg, $gold, #fff176);
+    background: linear-gradient(90deg, $primary, $primary-dark);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -265,7 +267,7 @@ $text-muted: #777;
 
 .hero-subtitle {
   font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.85);
+  color: $text-mid;
   line-height: 1.7;
   margin-bottom: 36px;
   animation: fadeSlideDown 1s ease both 0.2s;
@@ -280,37 +282,37 @@ $text-muted: #777;
 
 .btn-hero-primary {
   padding: 14px 30px;
-  border-radius: 50px;
+  border-radius: 10px;
   border: none;
-  background: $gold;
-  color: $text-dark;
+  background: $primary-dark;
+  color: $white;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.25s;
-  box-shadow: 0 6px 24px rgba(245, 166, 35, 0.5);
+  box-shadow: 0 8px 20px rgba(23, 50, 79, 0.18);
 
   &:hover {
-    background: $gold-dark;
+    background: $primary;
     transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(245, 166, 35, 0.6);
+    box-shadow: 0 10px 28px rgba(11, 28, 47, 0.22);
   }
 }
 
 .btn-hero-outline {
   padding: 14px 30px;
-  border-radius: 50px;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  background: transparent;
-  color: $white;
+  border-radius: 10px;
+  border: 1px solid #c8d5e4;
+  background: $white;
+  color: $primary-dark;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.25s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: $white;
+    background: #f1f5fa;
+    border-color: #9fb5cf;
     transform: translateY(-2px);
   }
 }
@@ -334,40 +336,62 @@ $text-muted: #777;
 
 .auction-card-demo {
   background: $white;
+  border: 1px solid #e3eaf2;
   border-radius: 20px;
-  padding: 28px;
-  width: 300px;
+  padding: 24px;
+  width: 370px;
   @include card-shadow;
   animation: cardFloat 4s ease-in-out infinite;
 
   .demo-header {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: $primary;
-    text-align: center;
-    margin-bottom: 18px;
-    padding: 6px 14px;
-    background: rgba(102, 126, 234, 0.1);
-    border-radius: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+
+  .demo-live,
+  .demo-round {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $primary-dark;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .demo-round {
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #f1f5fa;
+    color: $text-muted;
+    font-size: 0.64rem;
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    background: $primary;
+    box-shadow: 0 0 0 4px rgba(49, 95, 159, 0.12);
   }
 
   .demo-player {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 18px;
+    gap: 16px;
+    margin-bottom: 20px;
   }
 
-  .demo-avatar {
-    font-size: 2.8rem;
-    background: $bg-light;
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
+  .demo-photo {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #e8eef5;
   }
 
   .demo-name {
@@ -383,33 +407,109 @@ $text-muted: #777;
   }
 
   .demo-bid {
-    background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(118,75,162,0.08));
+    background: #f3f6fa;
+    border: 1px solid #e8eef5;
     border-radius: 12px;
-    padding: 12px 16px;
+    padding: 14px 16px;
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 
-    .bid-label { display: block; font-size: 0.72rem; color: $text-muted; text-transform: uppercase; letter-spacing: 1px; }
-    .bid-amount { display: block; font-size: 1.6rem; font-weight: 800; color: $primary-dark; margin-top: 4px; }
+    .bid-label { display: block; font-size: 0.65rem; color: $text-muted; font-weight: 700; letter-spacing: 1.3px; }
+    .bid-amount { display: block; font-size: 1.7rem; font-weight: 800; color: $primary-dark; margin-top: 5px; }
+  }
+
+  .demo-bidding-label {
+    margin-bottom: 10px;
+    color: $text-muted;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
   }
 
   .demo-teams {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
 
-    .demo-team { font-size: 0.82rem; font-weight: 600; }
-    .demo-vs { font-size: 0.72rem; color: $text-muted; font-weight: 700; padding: 0 6px; }
+    .demo-team {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      padding: 9px 8px;
+      background: $white;
+      border: 1px solid #e4ebf3;
+      border-radius: 10px;
+    }
+  }
+
+  .team-mark {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #e8f0f9;
+    color: $primary-dark;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .team-details {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    strong {
+      overflow: hidden;
+      color: $text-dark;
+      font-size: 0.7rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: 0.65rem;
+      white-space: nowrap;
+    }
+  }
+
+  .demo-clash {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #d5e2f1;
+    border-radius: 50%;
+    background: $white;
+    color: $primary;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(23, 50, 79, 0.1);
   }
 
   .demo-pulse {
     text-align: center;
-    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 0.66rem;
     font-weight: 700;
-    letter-spacing: 1.5px;
-    color: $gold-dark;
+    letter-spacing: 1.2px;
+    color: #c62828;
     animation: pulseBlink 1.4s ease-in-out infinite;
+
+    .live-dot {
+      background: #c62828;
+      box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.12);
+    }
   }
 }
 
@@ -468,7 +568,7 @@ $text-muted: #777;
   .stat-number {
     font-size: clamp(2rem, 4vw, 2.8rem);
     font-weight: 900;
-    background: linear-gradient(135deg, $primary, $gold);
+    background: linear-gradient(135deg, #a9c5eb, $white);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -494,6 +594,16 @@ $text-muted: #777;
   text-align: center;
   margin-bottom: 54px;
 
+  .section-kicker {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: $primary;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+  }
+
   h2 {
     font-size: clamp(1.7rem, 3.5vw, 2.4rem);
     font-weight: 800;
@@ -509,10 +619,114 @@ $text-muted: #777;
   }
 }
 
+/* ─── SAMPLE AUCTION LIST ───────────── */
+.auctions-section {
+  padding: 82px 24px 70px;
+  background: $bg-light;
+
+  .section-header { margin-bottom: 30px; }
+}
+
+.auction-list {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+.auction-list-card {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  background: $white;
+  border: 1px solid #e3eaf2;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(23, 50, 79, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(23, 50, 79, 0.09);
+  }
+}
+
+.auction-date-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: $text-mid;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.auction-calendar-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #edf3fa;
+  color: $primary;
+  font-size: 1.2rem;
+}
+
+.auction-list-info {
+  min-width: 0;
+
+  h3 {
+    color: $text-dark;
+    font-size: 1rem;
+    font-weight: 750;
+    margin-bottom: 5px;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: 0.84rem;
+  }
+}
+
+.auction-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 96px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #edf3fa;
+  color: $primary-dark;
+  font-size: 0.78rem;
+  font-weight: 750;
+
+  &.live {
+    background: #fff0f0;
+    color: #c62828;
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.1);
+    }
+  }
+}
+
+.auction-demo-note {
+  margin-top: 16px;
+  color: $text-muted;
+  font-size: 0.76rem;
+  text-align: center;
+}
+
 /* ─── FEATURES ──────────────────────── */
 .features-section {
-  padding: 80px 24px;
-  background: $bg-light;
+  padding: 88px 24px;
+  background: $white;
 }
 
 .features-grid {
@@ -523,21 +737,22 @@ $text-muted: #777;
 
 .feature-card {
   background: $white;
-  border-radius: 16px;
-  padding: 32px 26px;
+  border-radius: 12px;
+  padding: 30px 26px;
   @include card-shadow;
   transition: transform 0.25s, box-shadow 0.25s;
-  border-top: 4px solid transparent;
+  border: 1px solid #e6edf5;
 
   &:hover {
     transform: translateY(-6px);
-    box-shadow: 0 16px 48px rgba(102, 126, 234, 0.2);
-    border-top-color: $primary;
+    box-shadow: 0 16px 40px rgba(23, 50, 79, 0.12);
+    border-color: #c9d8e9;
   }
 
   .feature-icon {
     font-size: 2.4rem;
     margin-bottom: 16px;
+    filter: grayscale(1);
   }
 
   h3 {
@@ -556,8 +771,8 @@ $text-muted: #777;
 
 /* ─── PACKAGES ──────────────────────── */
 .packages-section {
-  padding: 80px 24px;
-  background: $white;
+  padding: 88px 24px;
+  background: $bg-light;
 }
 
 .packages-grid {
@@ -569,30 +784,30 @@ $text-muted: #777;
 
 .package-card {
   background: $white;
-  border-radius: 20px;
+  border-radius: 14px;
   padding: 36px 28px;
-  border: 2px solid #ebebfc;
+  border: 1px solid #e3eaf2;
   position: relative;
   transition: transform 0.25s, box-shadow 0.25s;
 
   &:hover {
     transform: translateY(-6px);
-    box-shadow: 0 20px 56px rgba(102, 126, 234, 0.18);
+    box-shadow: 0 18px 42px rgba(23, 50, 79, 0.12);
   }
 
   &.featured {
     @include gradient;
     border-color: transparent;
-    transform: scale(1.04);
-    box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+    transform: translateY(-10px);
+    box-shadow: 0 20px 48px rgba(23, 50, 79, 0.2);
 
     h3, .pkg-tagline, .pkg-features li { color: rgba(255,255,255,0.9); }
     h3 { color: $white; }
     .pkg-tagline { color: rgba(255,255,255,0.75); }
-    .pkg-price .price-amount { color: $gold; }
+    .pkg-price .price-amount { color: #dce9f8; }
     .pkg-price .price-label { color: rgba(255,255,255,0.65); }
 
-    &:hover { transform: scale(1.04) translateY(-6px); }
+    &:hover { transform: translateY(-14px); }
   }
 }
 
@@ -608,15 +823,16 @@ $text-muted: #777;
   letter-spacing: 1.5px;
   white-space: nowrap;
 
-  &.free    { background: #e8f5e9; color: #2e7d32; }
-  &.popular { background: $gold;   color: $text-dark; }
-  &.event   { background: #ede7f6; color: $primary-dark; }
+  &.free    { background: #edf3fa; color: $primary-dark; }
+  &.popular { background: #dce9f8; color: $primary-dark; }
+  &.event   { background: #edf3fa; color: $primary-dark; }
 }
 
 .pkg-icon {
   font-size: 2.8rem;
   margin-bottom: 12px;
   text-align: center;
+  filter: grayscale(1);
 }
 
 .package-card h3 {
@@ -674,26 +890,26 @@ $text-muted: #777;
 .btn-pkg-primary {
   width: 100%;
   padding: 13px;
-  border-radius: 50px;
+  border-radius: 10px;
   border: none;
-  background: $gold;
-  color: $text-dark;
+  background: $primary-dark;
+  color: $white;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.25s;
 
   &:hover {
-    background: $gold-dark;
-    box-shadow: 0 6px 20px rgba(245, 166, 35, 0.5);
+    background: $primary;
+    box-shadow: 0 6px 20px rgba(23, 50, 79, 0.2);
   }
 }
 
 .btn-pkg-outline {
   width: 100%;
   padding: 13px;
-  border-radius: 50px;
-  border: 2px solid $primary;
+  border-radius: 10px;
+  border: 1px solid $primary;
   background: transparent;
   color: $primary;
   font-size: 0.95rem;
@@ -704,14 +920,14 @@ $text-muted: #777;
   &:hover {
     background: $primary;
     color: $white;
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 6px 20px rgba(23, 50, 79, 0.18);
   }
 }
 
 /* ─── SUPPORT ───────────────────────── */
 .support-section {
-  padding: 80px 24px;
-  background: $bg-light;
+  padding: 88px 24px;
+  background: $white;
 }
 
 .support-grid {
@@ -723,7 +939,7 @@ $text-muted: #777;
 
 .support-card {
   background: $white;
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 36px 28px;
   text-align: center;
   @include card-shadow;
@@ -735,6 +951,7 @@ $text-muted: #777;
     font-size: 3rem;
     display: block;
     margin-bottom: 16px;
+    filter: grayscale(1);
   }
 
   h3 {
@@ -751,33 +968,44 @@ $text-muted: #777;
   }
 }
 
-/* trust banner */
+/* Trust strip under the hero */
+.trust-section {
+  position: relative;
+  z-index: 2;
+  padding: 0 24px;
+  background: $white;
+}
+
 .trust-banner {
-  @include gradient;
-  border-radius: 16px;
-  padding: 28px 32px;
+  max-width: 1120px;
+  margin: -34px auto 0;
+  background: $white;
+  border: 1px solid #e6edf5;
+  border-radius: 12px;
+  padding: 22px 26px;
   display: flex;
   align-items: center;
   justify-content: space-around;
   flex-wrap: wrap;
   gap: 20px;
+  box-shadow: 0 12px 30px rgba(23, 50, 79, 0.08);
 }
 
 .trust-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: $white;
-  font-size: 0.92rem;
+  color: $text-mid;
+  font-size: 0.86rem;
   font-weight: 600;
 
-  .trust-icon { font-size: 1.3rem; }
+  .trust-icon { font-size: 1.1rem; filter: grayscale(1); }
 }
 
 .trust-divider {
   width: 1px;
   height: 32px;
-  background: rgba(255,255,255,0.3);
+  background: #e6edf5;
 }
 
 /* ─── FOOTER ────────────────────────── */
@@ -880,7 +1108,7 @@ $text-muted: #777;
   align-items: center;
   gap: 10px;
 
-  .contact-icon { font-size: 1rem; min-width: 20px; }
+  .contact-icon { font-size: 1rem; min-width: 20px; filter: grayscale(1); }
 }
 
 .footer-bottom {
@@ -910,7 +1138,7 @@ $text-muted: #777;
   }
 
   .package-card.featured {
-    transform: scale(1);
+    transform: none;
     &:hover { transform: translateY(-6px); }
   }
 
@@ -928,16 +1156,16 @@ $text-muted: #777;
     top: 68px;
     left: 0;
     right: 0;
-    @include gradient;
+    background: $white;
     flex-direction: column;
     align-items: stretch;
     padding: 20px;
     gap: 16px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    box-shadow: 0 12px 24px rgba(23, 50, 79, 0.12);
 
     &.open { display: flex; }
 
-    a { font-size: 1.05rem; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    a { font-size: 1.05rem; padding: 8px 0; border-bottom: 1px solid #edf1f6; }
   }
 
   .nav-cta {
@@ -949,7 +1177,7 @@ $text-muted: #777;
 
   .hero {
     flex-direction: column;
-    padding: 90px 20px 80px;
+    padding: 112px 20px 72px;
     text-align: center;
   }
 
@@ -965,7 +1193,23 @@ $text-muted: #777;
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 
   .trust-banner { flex-direction: column; }
+  .trust-banner { align-items: flex-start; margin-top: -22px; }
   .trust-divider { display: none; }
+
+  .auction-list-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 16px;
+  }
+
+  .auction-date-block {
+    grid-column: 1 / -1;
+    font-size: 0.82rem;
+  }
+
+  .auction-list-info h3 { font-size: 0.92rem; }
+  .auction-list-info p { font-size: 0.78rem; }
+  .auction-status { min-width: 84px; padding: 7px 9px; }
 
   .footer-inner {
     grid-template-columns: 1fr;
@@ -993,6 +1237,7 @@ $text-muted: #777;
 /* ─── MOBILE ENHANCEMENTS (≤ 640px) ── */
 @media (max-width: 640px) {
   .features-section,
+  .auctions-section,
   .packages-section,
   .support-section {
     padding: 48px 16px;
@@ -1039,7 +1284,7 @@ $text-muted: #777;
 
 /* ─── PHONE (≤ 480px) ────────────── */
 @media (max-width: 480px) {
-  .hero { padding: 80px 16px 56px; }
+  .hero { padding: 100px 16px 56px; }
 
   .hero-badge { font-size: 0.78rem; padding: 5px 14px; }
 

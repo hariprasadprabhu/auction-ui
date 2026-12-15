@@ -33,7 +33,7 @@ export class OwnerView implements OnInit, OnDestroy {
 
   mainTab: 'players' | 'owners' = 'players';
   playerFilter: 'all' | 'sold' | 'unsold' | 'available' = 'all';
-  playerPageSize = 18;
+  playerPageSize = 10;
   playerCurrentPage = 1;
   playerSearchTerm = '';
 
@@ -280,6 +280,16 @@ export class OwnerView implements OnInit, OnDestroy {
 
   get playerPageCount(): number {
     return Math.max(1, Math.ceil(this.filteredPlayers.length / this.playerPageSize));
+  }
+
+  get firstVisiblePlayer(): number {
+    return this.filteredPlayers.length === 0
+      ? 0
+      : (this.playerCurrentPage - 1) * this.playerPageSize + 1;
+  }
+
+  get lastVisiblePlayer(): number {
+    return Math.min(this.playerCurrentPage * this.playerPageSize, this.filteredPlayers.length);
   }
 
   get soldCount()      { return this.auctionPlayers.filter(p => p.auctionStatus === 'SOLD').length; }
