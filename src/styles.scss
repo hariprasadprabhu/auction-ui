@@ -126,6 +126,120 @@ app-root {
   box-shadow: 0 6px 16px rgba(23, 50, 79, 0.16);
 }
 
+/* Dashboard tournament cards follow the same navy / blue / neutral system. */
+#theme-root app-dashboard .tournament-card {
+  border: 1px solid var(--bp-border);
+  border-radius: 14px;
+  background: var(--bp-surface);
+  box-shadow: 0 8px 24px rgba(23, 50, 79, 0.07);
+}
+
+#theme-root app-dashboard .tournament-card:hover {
+  box-shadow: 0 14px 32px rgba(23, 50, 79, 0.12);
+}
+
+#theme-root app-dashboard .card-header {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+  color: #ffffff;
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#theme-root app-dashboard .tournament-logo,
+#theme-root app-dashboard .tournament-logo-placeholder {
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+#theme-root app-dashboard .tournament-date {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+}
+
+#theme-root app-dashboard .card-body {
+  border-color: var(--bp-border);
+}
+
+#theme-root app-dashboard .info-item,
+#theme-root app-dashboard .registration-toggle-label {
+  color: var(--bp-muted);
+}
+
+#theme-root app-dashboard .info-item strong {
+  color: var(--bp-text);
+}
+
+#theme-root app-dashboard .status-badge.status-upcoming {
+  background: #edf3fa;
+  color: var(--bp-primary-dark);
+}
+
+#theme-root app-dashboard .status-badge.status-ongoing {
+  background: #eaf5ee;
+  color: #267346;
+}
+
+#theme-root app-dashboard .status-badge.status-completed {
+  background: #f1f5fa;
+  color: #536579;
+}
+
+#theme-root app-dashboard .registration-toggle-row {
+  border-color: var(--bp-border);
+}
+
+#theme-root app-dashboard .reg-config-hint {
+  color: var(--bp-muted);
+}
+
+#theme-root app-dashboard .toggle-spinner {
+  border-color: #dce5ef;
+  border-top-color: var(--bp-primary);
+}
+
+#theme-root app-dashboard .card-actions {
+  background: #f7f9fc;
+  border-top: 1px solid var(--bp-border);
+}
+
+#theme-root app-dashboard .action-btn {
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--bp-primary-dark);
+}
+
+#theme-root app-dashboard .action-btn:hover:not(:disabled),
+#theme-root app-dashboard .action-btn.action-btn-selected {
+  background: #edf3fa;
+  border-color: #b7c9de;
+  color: var(--bp-primary-dark);
+  transform: translateY(-1px);
+}
+
+#theme-root app-dashboard .action-btn:focus-visible {
+  outline: 3px solid rgba(49, 95, 159, 0.22);
+  outline-offset: 2px;
+}
+
+#theme-root app-dashboard .action-btn.action-btn-reset:hover:not(:disabled) {
+  background: #fff3f2;
+  border-color: #f1d0d0;
+  color: #b42323;
+}
+
+#theme-root app-dashboard .theme-picker-trigger.action-btn-selected {
+  background: #edf3fa;
+  border-color: #b7c9de;
+  color: var(--bp-primary-dark);
+}
+
+#theme-root app-dashboard .auction-theme-picker {
+  border-color: var(--bp-border);
+  background: #f8fafc;
+}
+
 #theme-root app-dashboard .btn-primary:hover:not(:disabled),
 #theme-root app-dashboard .btn-create:hover,
 #theme-root app-players .btn-primary:hover:not(:disabled),

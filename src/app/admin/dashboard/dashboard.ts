@@ -6,6 +6,7 @@ import { TournamentService } from '../../core/services/tournament.service';
 import { AuctionPlayerService } from '../../core/services/auction-player.service';
 import { AuthService, UserProfile } from '../../core/services/auth.service';
 import { CloudinaryImageService } from '../../core/services/cloudinary-image.service';
+import { AUCTION_THEMES, AuctionThemeId, AuctionThemeService } from '../../core/services/auction-theme.service';
 import { Tournament, TournamentStatus, RegistrationFieldConfig } from '../../models';
 import { EmailVerification } from '../../../app/auth/email-verification/email-verification';
 import { formatDateOnlyLocal, isAuctionDatePast as isPastAuctionDate, parseDateOnly } from '../../core/utils/auction-date';
@@ -18,6 +19,48 @@ import { formatDateOnlyLocal, isAuctionDatePast as isPastAuctionDate, parseDateO
 })
 export class Dashboard implements OnInit, OnDestroy {
   tournaments: Tournament[] = [];
+  readonly auctionThemes = AUCTION_THEMES;
+  readonly optionalServices = [
+    {
+      id: 'priority-support',
+      icon: '⚡',
+      name: 'Priority Auction Support',
+      description: 'Get priority help from our team before and during auction day.',
+      price: 'Paid · Custom quote',
+    },
+    {
+      id: 'sponsor-branding',
+      icon: '🎨',
+      name: 'Custom Sponsor Branding',
+      description: 'Add sponsor branding to your auction experience.',
+      price: 'Paid · Custom quote',
+    },
+    {
+      id: 'auction-host',
+      icon: '🎙️',
+      name: 'Dedicated Auction Host',
+      description: 'Have an experienced host guide your auction from start to finish.',
+      price: 'Paid · Custom quote',
+    },
+    {
+      id: 'post-auction-report',
+      icon: '📊',
+      name: 'Post-Auction Report',
+      description: 'Receive a clear summary of your auction results and team spending.',
+      price: 'Paid · Custom quote',
+    },
+    {
+      id: 'extra-teams',
+      icon: '👥',
+      name: 'Additional Teams',
+      description: 'Expand beyond the two teams included in the free plan.',
+      price: '₹70 per additional team',
+    },
+  ] as const;
+  showServicesModal = false;
+  selectedServiceIds = new Set<string>();
+  themePickerTournamentId: number | null = null;
+  helpPopupTournamentId: number | null = null;
   isLoading = false;
   errorMsg = '';
   currentUser: any;
@@ -146,6 +189,7 @@ export class Dashboard implements OnInit, OnDestroy {
   private auctionPlayerService = inject(AuctionPlayerService);
   private authService = inject(AuthService);
   private cloudinaryService = inject(CloudinaryImageService);
+  private auctionThemeService = inject(AuctionThemeService);
   private cdr = inject(ChangeDetectorRef);
 
   /** Default Cloudinary URLs */
@@ -794,6 +838,77 @@ export class Dashboard implements OnInit, OnDestroy {
     }
 
     this.router.navigate(['/admin/auction', tournamentId]);
+  }
+
+  openAuctionThemePicker(tournamentId: number): void {
+    this.themePickerTournamentId = this.themePickerTournamentId === tournamentId ? null : tournamentId;
+  }
+
+  closeAuctionThemePicker(): void {
+    this.themePickerTournamentId = null;
+  }
+
+  getAuctionTheme(tournamentId: number): AuctionThemeId {
+    return this.auctionThemeService.getTheme(tournamentId);
+  }
+
+  getAuctionThemeName(tournamentId: number): string {
+    return this.auctionThemeService.getThemeOption(this.getAuctionTheme(tournamentId)).name;
+  }
+
+  openServicesModal(): void {
+    this.selectedServiceIds = new Set<string>();
+    this.showServicesModal = true;
+  }
+
+  closeServicesModal(): void {
+    this.showServicesModal = false;
+  }
+
+  toggleOptionalService(serviceId: string): void {
+    const updated = new Set(this.selectedServiceIds);
+    if (updated.has(serviceId)) updated.delete(serviceId);
+    else updated.add(serviceId);
+    this.selectedServiceIds = updated;
+  }
+
+  get selectedServices(): string[] {
+    return this.optionalServices
+      .filter((service) => this.selectedServiceIds.has(service.id))
+      .map((service) => service.name);
+  }
+
+  get serviceRequestMessage(): string {
+    const selected = this.selectedServices;
+    const organizer = this.currentUser?.name ? `I'm ${this.currentUser.name}. ` : '';
+    return `${organizer}I'd like to learn more about these Bid Players services: ${selected.join(', ')}.`;
+  }
+
+  requestServicesOnWhatsApp(): void {
+    if (this.selectedServices.length === 0) return;
+    const number = this.whatsappNumber.replace(/\D/g, '');
+    const url = `https://wa.me/${number}?text=${encodeURIComponent(this.serviceRequestMessage)}`;
+    window.open(url, '_blank', 'noopener');
+  }
+
+  get serviceRequestEmailLink(): string {
+    const subject = 'Bid Players service enquiry';
+    return `mailto:${this.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(this.serviceRequestMessage)}`;
+  }
+
+  toggleTournamentHelp(tournamentId: number, event: Event): void {
+    event.stopPropagation();
+    this.helpPopupTournamentId = this.helpPopupTournamentId === tournamentId ? null : tournamentId;
+  }
+
+  closeTournamentHelp(event?: Event): void {
+    event?.stopPropagation();
+    this.helpPopupTournamentId = null;
+  }
+
+  selectAuctionTheme(tournamentId: number, themeId: AuctionThemeId): void {
+    this.auctionThemeService.setTheme(tournamentId, themeId);
+    this.cdr.markForCheck();
   }
 
   viewConditionalIncrements(tournamentId: number) {

@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   HostListener,
+  OnDestroy,
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -17,6 +18,7 @@ import { TournamentService } from '../../core/services/tournament.service';
 import { ImageCacheService } from '../../core/services/image-cache.service';
 import { SponsorsService } from '../../core/services/sponsors.service';
 import { CloudinaryImageService } from '../../core/services/cloudinary-image.service';
+import { AuctionThemeId, AuctionThemeService } from '../../core/services/auction-theme.service';
 import { NormalizePhotoUrlCachedPipe } from '../../core/pipes/normalize-photo-url-cached.pipe';
 import {
   Tournament,
@@ -36,8 +38,10 @@ import { isAuctionDatePast as isPastAuctionDate } from '../../core/utils/auction
   styleUrls: ['./auction.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Auction implements OnInit {
+export class Auction implements OnInit, OnDestroy {
   tournament: Tournament | null = null;
+  auctionTheme: AuctionThemeId = 'classic';
+  playerArrival = false;
   teams: Team[] = [];
   players: AuctionPlayer[] = [];
   teamPurses: TeamPurse[] = [];
@@ -96,6 +100,7 @@ export class Auction implements OnInit {
   confirmDialog: { message: string; action: () => void } | null = null;
 
   private playerImageLoadToken = 0;
+  private playerArrivalTimer: ReturnType<typeof setTimeout> | null = null;
   private tournamentId!: number;
   private readonly teamPurseByTeamId = new Map<number, TeamPurse>();
 
@@ -112,12 +117,14 @@ export class Auction implements OnInit {
     private cdr: ChangeDetectorRef,
     private sponsorsService: SponsorsService,
     private cloudinaryService: CloudinaryImageService,
+    private auctionThemeService: AuctionThemeService,
   ) {}
 
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('tournamentId'));
     if (id) {
       this.tournamentId = id;
+      this.auctionTheme = this.auctionThemeService.getTheme(id);
       this.loadingStartTime = Date.now();
       
       // Load Tournament
@@ -191,6 +198,10 @@ export class Auction implements OnInit {
         },
       });
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.playerArrivalTimer) clearTimeout(this.playerArrivalTimer);
   }
 
   /**
@@ -356,7 +367,17 @@ export class Auction implements OnInit {
     this.bidHistory = []; // Reset bid history for new player
     this.playerImageFullyLoaded = false;
     this.preloadCurrentPlayerImage();
+    this.playPlayerEntrance();
     this.cdr.markForCheck();
+  }
+
+  private playPlayerEntrance(): void {
+    this.playerArrival = false;
+    if (this.playerArrivalTimer) clearTimeout(this.playerArrivalTimer);
+    this.playerArrivalTimer = setTimeout(() => {
+      this.playerArrival = true;
+      this.cdr.markForCheck();
+    }, 30);
   }
 
   placeBidForTeam(team: Team) {
@@ -932,10 +953,9 @@ export class Auction implements OnInit {
       return;
     }
 
-    // Only shuffle if this is a fresh start (no players auctioned yet)
-    if (!this.hasAnyPlayerBeenAuctioned()) {
-      this.shuffleArray(this.players);
-    }
+    // Shuffle on both fresh starts and resumes. Auction statuses stay attached
+    // to their players, so only the remaining available-player order changes.
+    this.shuffleArray(this.players);
     
     // Reset auction state and find first available player
     this.currentIndex = 0;

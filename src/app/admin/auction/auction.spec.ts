@@ -130,4 +130,20 @@ describe('Auction', () => {
     expect(component.markSold).toHaveBeenCalledTimes(1);
     expect(component.markUnsold).toHaveBeenCalledTimes(1);
   });
+
+  it('should shuffle player order when resuming an auction with unfinished players', () => {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    component.tournament = { date: tomorrow } as any;
+    component.players = [
+      { id: 1, firstName: 'Already', auctionStatus: 'SOLD', basePrice: 20 } as any,
+      { id: 2, firstName: 'Waiting', auctionStatus: 'AVAILABLE', basePrice: 20 } as any,
+      { id: 3, firstName: 'Also waiting', auctionStatus: 'AVAILABLE', basePrice: 20 } as any,
+    ];
+    const shuffleSpy = vi.spyOn(component as any, 'shuffleArray');
+
+    component.startAuction();
+
+    expect(shuffleSpy).toHaveBeenCalledWith(component.players);
+    expect(component.auctionStarted).toBe(true);
+  });
 });
