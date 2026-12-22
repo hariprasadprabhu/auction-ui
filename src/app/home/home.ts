@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, AfterViewInit, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { NgIf } from '@angular/common';
@@ -22,6 +22,7 @@ export class Home implements AfterViewInit, OnInit {
     private router: Router,
     private authService: AuthService,
     private tournamentService: TournamentService,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -88,11 +89,13 @@ export class Home implements AfterViewInit, OnInit {
       next: (auctions) => {
         this.auctions = auctions.filter((auction) => auction.status !== 'COMPLETED');
         this.auctionsLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('Unable to load upcoming tournaments.', error);
         this.auctionsLoading = false;
         this.auctionsError = 'Auctions are temporarily unavailable.';
+        this.cdr.markForCheck();
       },
     });
   }
