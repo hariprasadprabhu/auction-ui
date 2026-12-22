@@ -55,7 +55,7 @@ export class Dashboard implements OnInit, OnDestroy {
   showLimitErrorModal = false;
   limitErrorMessage = '';
   maxTeamsAllowed = 0; // Will be extracted from API response
-  costPerTeam = 70;
+  costPerTeam = 100;
   whatsappNumber = '+91 6360634388';
   contactEmail = 'auction.deck@gmail.com';
 

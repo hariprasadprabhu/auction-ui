@@ -53,7 +53,7 @@ export class TeamsListComponent implements OnInit {
   // ── Limit Error Modal ────────────────────────────────────────────────────
   showLimitErrorModal = false;
   limitErrorMessage = '';
-  costPerTeam = 70;
+  costPerTeam = 100;
   whatsappNumber = '+91 6360634388';
   contactEmail = 'auction.deck@gmail.com';
 
