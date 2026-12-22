@@ -15,73 +15,93 @@
 
   <!-- Main Content -->
   <div *ngIf="!isLoading" class="ov-main-content">
-  <!-- Bid Player Branding Header -->
-  <div class="bp-branding-header">
-    <div class="bp-logo-section">
-      <img src="https://res.cloudinary.com/drytm0fl7/image/upload/v1794412439/erasebg-transformed_i2pxnk.png" alt="Bid Player Logo" class="bp-logo" />
-      <div class="bp-text">
-        <h1 class="bp-title">Bid Players</h1>
-        <p class="bp-tagline">Fast. Fair. Final</p>
+  <!-- Compact branded event header -->
+  <header class="ov-page-header">
+    <div class="ov-brand-row">
+      <img src="https://res.cloudinary.com/drytm0fl7/image/upload/v1794412439/erasebg-transformed_i2pxnk.png" alt="Bid Players" class="bp-logo" />
+      <span class="bp-title">Bid Players</span>
+      <span class="header-divider" aria-hidden="true"></span>
+      <span class="ov-view-label">Auction overview</span>
+    </div>
+    <div class="ov-event-heading">
+      <div class="ov-event-copy">
+        <p class="ov-event-kicker">Tournament dashboard</p>
+        <h1 class="auction-title">{{ tournament?.name || 'Tournament' }}</h1>
+      </div>
+      <div class="ov-event-meta">
+        <span class="ov-live-indicator"><span class="ov-live-dot"></span> Live overview</span>
+        <span class="ov-event-date" *ngIf="tournament?.playersPerTeam">{{ tournament?.playersPerTeam }} players per team</span>
       </div>
     </div>
-  </div>
-
-  <!-- Page Header -->
-  <div class="ov-header">
-    <div class="header-left">
-      <div class="auction-header-section">
-        <h2 class="auction-title">{{ tournament?.name }}</h2>
-      </div>
-    </div>
-  </div>
+  </header>
 
   <div class="ov-content">
-    <!-- Summary Chips Row -->
+    <!-- At-a-glance auction totals -->
     <div class="summary-row">
       <div class="summary-chip chip-total">
+        <span class="summary-icon" aria-hidden="true">♙</span>
         <span class="chip-val">{{ auctionPlayers.length }}</span>
         <span class="chip-lbl">Total Players</span>
       </div>
       <div class="summary-chip chip-available">
+        <span class="summary-icon" aria-hidden="true">◷</span>
         <span class="chip-val">{{ availableCount }}</span>
         <span class="chip-lbl">Available for Auction</span>
       </div>
       <div class="summary-chip chip-sold">
+        <span class="summary-icon" aria-hidden="true">✓</span>
         <span class="chip-val">{{ soldCount }}</span>
         <span class="chip-lbl">Sold</span>
       </div>
       <div class="summary-chip chip-unsold">
+        <span class="summary-icon" aria-hidden="true">↻</span>
         <span class="chip-val">{{ unsoldCount }}</span>
         <span class="chip-lbl">Unsold</span>
       </div>
     </div>
 
-    <!-- Primary Tabs -->
-    <div class="primary-tabs">
-      <button class="primary-tab" [class.active]="mainTab === 'players'" (click)="mainTab = 'players'">
-        🏏 Players
+    <!-- Main views -->
+    <div class="ov-section-heading">
+      <div>
+        <p class="ov-section-kicker">Live tournament data</p>
+        <h2>Explore the auction</h2>
+      </div>
+      
+    </div>
+
+    <div class="primary-tabs" role="tablist" aria-label="Auction overview sections">
+      <button id="players-tab" class="primary-tab" role="tab" aria-controls="players-panel" [attr.aria-selected]="mainTab === 'players'" [class.active]="mainTab === 'players'" (click)="mainTab = 'players'">
+        <span class="tab-icon" aria-hidden="true">♙</span> Players <span class="tab-count">{{ auctionPlayers.length }}</span>
       </button>
-      <button class="primary-tab" [class.active]="mainTab === 'owners'" (click)="mainTab = 'owners'">
-        👑 Owner View
+      <button id="teams-tab" class="primary-tab" role="tab" aria-controls="teams-panel" [attr.aria-selected]="mainTab === 'owners'" [class.active]="mainTab === 'owners'" (click)="mainTab = 'owners'">
+        <span class="tab-icon" aria-hidden="true">▦</span> Teams &amp; owners <span class="tab-count">{{ teamStats.length }}</span>
       </button>
     </div>
 
     <!-- ── Players Tab ── -->
-    <section class="tab-panel players-section" *ngIf="mainTab === 'players'">
+    <section id="players-panel" class="tab-panel players-section" role="tabpanel" aria-labelledby="players-tab" *ngIf="mainTab === 'players'">
+      <div class="panel-intro">
+        <div>
+          <h3>Player pool</h3>
+          <p>Browse player profiles and auction outcomes.</p>
+        </div>
+        <span class="panel-total">{{ filteredPlayers.length }} players</span>
+      </div>
       <div class="filter-tabs">
-        <button class="tab-btn"              [class.active]="playerFilter === 'all'"       (click)="setPlayerFilter('all')">All</button>
-        <button class="tab-btn tab-available" [class.active]="playerFilter === 'available'" (click)="setPlayerFilter('available')">Available for Auction</button>
-        <button class="tab-btn tab-sold"      [class.active]="playerFilter === 'sold'"      (click)="setPlayerFilter('sold')">Sold</button>
-        <button class="tab-btn tab-unsold"    [class.active]="playerFilter === 'unsold'"    (click)="setPlayerFilter('unsold')">Unsold</button>
+        <button class="tab-btn" [class.active]="playerFilter === 'all'" (click)="setPlayerFilter('all')">All <span>{{ auctionPlayers.length }}</span></button>
+        <button class="tab-btn tab-available" [class.active]="playerFilter === 'available'" (click)="setPlayerFilter('available')">Available <span>{{ availableCount }}</span></button>
+        <button class="tab-btn tab-sold" [class.active]="playerFilter === 'sold'" (click)="setPlayerFilter('sold')">Sold <span>{{ soldCount }}</span></button>
+        <button class="tab-btn tab-unsold" [class.active]="playerFilter === 'unsold'" (click)="setPlayerFilter('unsold')">Unsold <span>{{ unsoldCount }}</span></button>
       </div>
 
       <div class="player-toolbar">
         <div class="player-search-wrap">
-          <span class="search-icon">⌕</span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
           <input
             type="text"
             class="player-search"
             placeholder="Search player by name"
+            aria-label="Search players by name"
             [value]="playerSearchTerm"
             (input)="onPlayerSearch($event)"
           />
@@ -90,8 +110,14 @@
       </div>
 
       <div class="players-grid">
-        <div class="player-card" *ngFor="let player of paginatedPlayers" [ngClass]="'card-' + (player.auctionStatus | lowercase)">
-          <img [src]="player.photoUrl | normalizePhotoUrl" [alt]="player.firstName" class="player-photo" />
+        <article class="player-card" *ngFor="let player of paginatedPlayers" [ngClass]="'card-' + (player.auctionStatus | lowercase)">
+          <img
+            [src]="player.photoUrl | normalizePhotoUrlCached | async"
+            [alt]="player.firstName"
+            class="player-photo"
+            loading="lazy"
+            decoding="async"
+          />
           <div class="player-card-body">
             <p class="player-name">{{ player.firstName }} {{ player.lastName }}</p>
             <p class="player-meta">{{ player.role }} · {{ player.age || 'N/A' }} yrs · India</p>
@@ -111,77 +137,103 @@
               </ng-container>
             </div>
           </div>
-        </div>
+        </article>
         <div class="empty-state" *ngIf="filteredPlayers.length === 0">
-          No players in this category.
+          <span class="empty-icon" aria-hidden="true">⌕</span>
+          <strong>No players found</strong>
+          <span>No players match this category or search.</span>
         </div>
       </div>
 
-      <div class="player-pagination" *ngIf="filteredPlayers.length > playerPageSize">
+      <nav class="player-pagination" aria-label="Player results pagination" *ngIf="filteredPlayers.length > playerPageSize">
         <button class="pagination-btn" (click)="changePlayerPage(playerCurrentPage - 1)" [disabled]="playerCurrentPage === 1">
           ← Previous
         </button>
-        <span class="pagination-status">Page {{ playerCurrentPage }} of {{ playerPageCount }}</span>
+        <span class="pagination-status">
+          Showing {{ firstVisiblePlayer }}–{{ lastVisiblePlayer }} of {{ filteredPlayers.length }}
+          <span class="pagination-page">· Page {{ playerCurrentPage }} of {{ playerPageCount }}</span>
+        </span>
         <button class="pagination-btn" (click)="changePlayerPage(playerCurrentPage + 1)" [disabled]="playerCurrentPage >= playerPageCount">
           Next →
         </button>
-      </div>
+      </nav>
     </section>
 
     <!-- ── Owner View Tab ── -->
-    <section class="tab-panel teams-section" *ngIf="mainTab === 'owners'">
-      <p class="section-hint-inline">Click on a team card to view their full squad</p>
+    <section id="teams-panel" class="tab-panel teams-section" role="tabpanel" aria-labelledby="teams-tab" *ngIf="mainTab === 'owners'">
+      <div class="panel-intro">
+        <div>
+          <h3>Team purse overview</h3>
+          <p>Compare squad progress, remaining purse, and bidding room.</p>
+        </div>
+        <span class="panel-total">{{ teamStats.length }} teams</span>
+      </div>
 
       <div class="teams-grid">
-        <div class="team-purse-card" *ngFor="let stats of teamStats" (click)="openTeamDetail(stats)">
+        <article class="team-purse-card" *ngFor="let stats of teamStats" role="button" tabindex="0"
+          [attr.aria-label]="'View ' + stats.team.name + ' squad and purse details'"
+          (click)="openTeamDetail(stats)" (keydown.enter)="openTeamDetail(stats)"
+          (keydown.space)="$event.preventDefault(); openTeamDetail(stats)">
           <div class="tpc-header">
-            <img [src]="getTeamLogoUrl(stats.team.id)" [alt]="stats.team.name" class="tpc-logo" />
+            <img
+              *ngIf="getTeamLogoUrl(stats.team.id); else teamLogoPlaceholder"
+              [src]="getTeamLogoUrl(stats.team.id) | normalizePhotoUrlCached | async"
+              [alt]="stats.team.name + ' logo'"
+              class="tpc-logo"
+              loading="lazy"
+              decoding="async"
+            />
+            <ng-template #teamLogoPlaceholder><span class="tpc-logo tpc-logo-placeholder" aria-hidden="true">{{ stats.team.name.charAt(0) }}</span></ng-template>
             <div class="tpc-info">
               <h3 class="tpc-name">{{ stats.team.name }}</h3>
-              <p class="tpc-owner">👤 {{ stats.team.ownerName }}</p>
-              <p class="tpc-number">#{{ stats.team.teamNumber }}</p>
+              <p class="tpc-owner">{{ stats.team.ownerName }}</p>
+              <span class="tpc-number">TEAM {{ stats.team.teamNumber }}</span>
             </div>
-            <span class="view-squad-cta">View Squad →</span>
+            <span class="view-squad-cta">View squad <span aria-hidden="true">→</span></span>
           </div>
 
           <div class="purse-block">
             <div class="purse-label-row">
-              <span class="purse-label-text">Purse Remaining</span>
-              <span class="purse-value">{{ formatAmount(stats.purseRemaining) }}</span>
+              <span class="purse-label-text">Remaining purse</span>
+              <strong class="purse-value">{{ formatAmount(stats.purseRemaining) }}</strong>
             </div>
             <div class="purse-track">
               <div
                 class="purse-fill"
                 [style.width.%]="getPursePercent(stats)"
                 [ngClass]="getPurseClass(stats)"
+                role="progressbar" aria-label="Purse remaining"
+                [attr.aria-valuenow]="getPursePercent(stats)" aria-valuemin="0" aria-valuemax="100"
               ></div>
             </div>
-            <span class="purse-pct">{{ getPursePercent(stats) }}% of total purse remaining</span>
+            <span class="purse-pct">{{ getPursePercent(stats) }}% remaining</span>
           </div>
 
           <div class="tpc-stats">
             <div class="tpc-stat">
               <span class="tpc-stat-val">{{ stats.playersCount }}<span class="tpc-stat-sep">/</span>{{ tournament?.playersPerTeam }}</span>
-              <span class="tpc-stat-lbl">Players Bought</span>
+              <span class="tpc-stat-lbl">Squad filled</span>
             </div>
             <div class="tpc-stat tpc-stat-spent">
               <span class="tpc-stat-val">{{ formatAmount(stats.purseSpent) }}</span>
-              <span class="tpc-stat-lbl">Purse Spent</span>
+              <span class="tpc-stat-lbl">Spent</span>
             </div>
             <div class="tpc-stat tpc-stat-max">
               <span class="tpc-stat-val">{{ formatAmount(stats.availableForBidding) }}</span>
-              <span class="tpc-stat-lbl">Free to Bid</span>
+              <span class="tpc-stat-lbl">Available to bid</span>
             </div>
             <div class="tpc-stat tpc-stat-min">
               <span class="tpc-stat-val">{{ formatAmount(stats.reservedFund) }}</span>
               <span class="tpc-stat-lbl">Reserved · {{ getReservedSlots(stats) }} slot{{ getReservedSlots(stats) !== 1 ? 's' : '' }}</span>
             </div>
           </div>
-        </div>
+        </article>
       </div>
 
       <div class="empty-state" *ngIf="teamStats.length === 0">
-        No teams registered for this tournament yet.
+        <span class="empty-icon" aria-hidden="true">▦</span>
+        <strong>No teams yet</strong>
+        <span>Teams registered for this tournament will appear here.</span>
       </div>
     </section>
   </div>
@@ -192,7 +244,14 @@
       <button class="modal-close" (click)="closeTeamDetail()">✕</button>
 
       <div class="modal-team-header" *ngIf="selectedTeam">
-        <img [src]="getTeamLogoUrl(selectedTeam.team.id)" [alt]="selectedTeam.team.name" class="modal-logo" />
+        <img
+          *ngIf="getTeamLogoUrl(selectedTeam.team.id); else detailTeamLogoPlaceholder"
+          [src]="getTeamLogoUrl(selectedTeam.team.id) | normalizePhotoUrlCached | async"
+          [alt]="selectedTeam.team.name + ' logo'"
+          class="modal-logo"
+          decoding="async"
+        />
+        <ng-template #detailTeamLogoPlaceholder><span class="modal-logo modal-logo-placeholder" aria-hidden="true">{{ selectedTeam.team.name.charAt(0) }}</span></ng-template>
         <div class="modal-team-meta">
           <h2>{{ selectedTeam.team.name }}</h2>
           <p class="modal-owner-name">👤 {{ selectedTeam.team.ownerName }}</p>
@@ -229,9 +288,11 @@
           <span class="squad-idx">{{ i + 1 }}</span>
           <img
             *ngIf="getPlayerPhoto(p.auctionPlayerId)"
-            [src]="getPlayerPhoto(p.auctionPlayerId)"
+            [src]="getPlayerPhoto(p.auctionPlayerId) | normalizePhotoUrlCached | async"
             [alt]="p.firstName"
             class="squad-photo"
+            loading="lazy"
+            decoding="async"
           />
           <div class="squad-info">
             <span class="squad-name">{{ p.firstName }} {{ p.lastName }}</span>

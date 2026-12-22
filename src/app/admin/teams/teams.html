@@ -47,8 +47,8 @@
   <div [class.blur-content]="!isLoading && pendingImages > 0" class="teams-content">
 
   <div class="player-stats-bar">
-    <span>Total Players: <b>{{ totalPlayers }}</b></span>
-    <span>Total Approved Players: <b>{{ totalApprovedPlayers }}</b></span>
+    <span><span class="stats-label">Total players</span><b>{{ totalPlayers }}</b></span>
+    <span><span class="stats-label">Approved</span><b>{{ totalApprovedPlayers }}</b></span>
   </div>
 
   <!-- Actions Bar -->
@@ -66,7 +66,7 @@
       <button class="btn btn-info" title="Download Player Details" (click)="downloadPlayerDetails()">
         <span>⬇️</span> Download Player Details
       </button>
-      <div class="batch-actions" *ngIf="selectedPlayers.size > 0">
+      <div class="batch-actions" *ngIf="selectedPlayers.size > 0" aria-live="polite">
         <span class="selected-count">{{ selectedPlayers.size }} selected</span>
         <button class="btn btn-success" title="Approve Selected" (click)="approveSelectedPlayers()" [disabled]="isProcessingBatchAction">
           <span>✓</span> Approve Selected
@@ -88,7 +88,11 @@
   </div>
 
   <div class="search-sort-bar">
-    <input type="text" [(ngModel)]="searchTerm" placeholder="Search by name..." class="search-input" />
+    <div class="search-field">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="currentPage = 1" placeholder="Search by first or last name" class="search-input" aria-label="Search players by first or last name" />
+    </div>
+    <span class="results-count" aria-live="polite">{{ filteredAndSortedPlayers.length }} {{ filteredAndSortedPlayers.length === 1 ? 'player' : 'players' }}</span>
   </div>
 
   <!-- Players Grid Table -->
@@ -97,33 +101,33 @@
       <thead>
         <tr>
           <th class="checkbox-col">
-            <input type="checkbox" [checked]="selectAllChecked" (change)="onSelectAllChange($any($event).target.checked)" title="Select All" />
+            <input type="checkbox" [checked]="selectAllChecked" (change)="onSelectAllChange($any($event).target.checked)" title="Select all players" aria-label="Select all players" />
           </th>
-          <th (click)="setSort('playerNumber')" class="sortable" [class.active]="sortField==='playerNumber'">
+          <th (click)="setSort('playerNumber')" (keydown.enter)="setSort('playerNumber')" (keydown.space)="$event.preventDefault(); setSort('playerNumber')" tabindex="0" role="button" class="sortable" [class.active]="sortField==='playerNumber'" [attr.aria-sort]="sortField==='playerNumber' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
             Player # <span *ngIf="sortField==='playerNumber'">{{sortDirection==='asc'?'▲':'▼'}}</span>
           </th>
           <th>Photo</th>
-          <th (click)="setSort('firstName')" class="sortable" [class.active]="sortField==='firstName'">
+          <th (click)="setSort('firstName')" (keydown.enter)="setSort('firstName')" (keydown.space)="$event.preventDefault(); setSort('firstName')" tabindex="0" role="button" class="sortable" [class.active]="sortField==='firstName'" [attr.aria-sort]="sortField==='firstName' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
             Name <span *ngIf="sortField==='firstName'">{{sortDirection==='asc'?'▲':'▼'}}</span>
           </th>
-          <th (click)="setSort('lastName')" class="sortable" [class.active]="sortField==='lastName'">
+          <th (click)="setSort('lastName')" (keydown.enter)="setSort('lastName')" (keydown.space)="$event.preventDefault(); setSort('lastName')" tabindex="0" role="button" class="sortable" [class.active]="sortField==='lastName'" [attr.aria-sort]="sortField==='lastName' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
             Last Name <span *ngIf="sortField==='lastName'">{{sortDirection==='asc'?'▲':'▼'}}</span>
           </th>
-          <th (click)="setSort('age')" class="sortable" [class.active]="sortField==='age'">
+          <th (click)="setSort('age')" (keydown.enter)="setSort('age')" (keydown.space)="$event.preventDefault(); setSort('age')" tabindex="0" role="button" class="sortable" [class.active]="sortField==='age'" [attr.aria-sort]="sortField==='age' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
             Age <span *ngIf="sortField==='age'">{{sortDirection==='asc'?'▲':'▼'}}</span>
           </th>
           <th *ngIf="tournament?.paymentProofRequired">Payment Proof</th>
           <th>Action</th>
-          <th (click)="setSort('status')" class="sortable" [class.active]="sortField==='status'">
+          <th (click)="setSort('status')" (keydown.enter)="setSort('status')" (keydown.space)="$event.preventDefault(); setSort('status')" tabindex="0" role="button" class="sortable" [class.active]="sortField==='status'" [attr.aria-sort]="sortField==='status' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'">
             Status <span *ngIf="sortField==='status'">{{sortDirection==='asc'?'▲':'▼'}}</span>
           </th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let player of paginatedPlayers">
+        <tr *ngFor="let player of paginatedPlayers" [class.selected-row]="selectedPlayers.has(player.id)">
           <td class="checkbox-col">
-            <input type="checkbox" [checked]="selectedPlayers.has(player.id)" (change)="onPlayerCheckboxChange(player.id, $any($event).target.checked)" />
+            <input type="checkbox" [checked]="selectedPlayers.has(player.id)" (change)="onPlayerCheckboxChange(player.id, $any($event).target.checked)" [attr.aria-label]="'Select ' + player.firstName + ' ' + (player.lastName || '')" />
           </td>
           <td>{{ player.playerNumber }}</td>
           <td class="photo-cell">
@@ -189,11 +193,14 @@
     </table>
   </div>
 
-  <div class="pagination-bar" *ngIf="filteredAndSortedPlayers.length > pageSize">
+  <nav class="pagination-bar" aria-label="Player list pagination" *ngIf="filteredAndSortedPlayers.length > pageSize">
     <button class="pagination-btn" type="button" (click)="previousPage()" [disabled]="currentPage === 1">Prev</button>
-    <span class="pagination-status">Page {{ currentPage }} of {{ totalPages }}</span>
+    <span class="pagination-status">
+      Showing {{ firstVisiblePlayer }}–{{ lastVisiblePlayer }} of {{ filteredAndSortedPlayers.length }}
+      <span class="pagination-page">Page {{ currentPage }} of {{ totalPages }}</span>
+    </span>
     <button class="pagination-btn" type="button" (click)="nextPage()" [disabled]="currentPage >= totalPages">Next</button>
-  </div>
+  </nav>
 
   <!-- Image Modal -->
   <div class="modal-overlay" *ngIf="selectedImage" (click)="closeImageModal()">

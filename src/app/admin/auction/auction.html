@@ -1,4 +1,4 @@
-<div class="auction-screen">
+<div class="auction-screen" [ngClass]="'theme-' + auctionTheme">
 <!-- ═══ HEADER ═══ -->
   <header class="auction-header">
     <div class="header-side">
@@ -135,7 +135,7 @@
   <main class="auction-main" *ngIf="auctionStarted && !auctionComplete && !noUnsoldAvailable && currentPlayer">
 
     <!-- Left: Player Spotlight -->
-    <section class="player-panel">
+    <section class="player-panel" [class.player-arrival]="playerArrival">
       <div class="player-number-badge">{{ currentPlayer.playerNumber }}</div>
 
       <div class="player-card">
@@ -261,7 +261,7 @@
         (mouseleave)="hoveredTeamName = null"
         [class.team-btn-active]="currentBiddingTeam?.id === team.id"
         [class.team-btn-out-of-budget]="isTeamOutOfBudget(team)"
-        [disabled]="!auctionStarted || showSoldOverlay || showUnsoldOverlay || isTeamOutOfBudget(team) || !canTeamPlaceNextBid(team) || isValidatingBid"
+        [disabled]="!auctionStarted || processingOverlay || showSoldOverlay || showUnsoldOverlay || isTeamOutOfBudget(team) || !canTeamPlaceNextBid(team) || isValidatingBid"
       >
         <img [src]="team.logoUrl | normalizePhotoUrlCached | async" [alt]="team.name" class="team-btn-logo" />
         <span class="team-btn-abbr">{{ getAbbr(team.name) }}</span>

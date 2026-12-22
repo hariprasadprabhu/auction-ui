@@ -23,3 +23,609 @@ app-root {
   width: 100%;
   height: 100%;
 }
+
+:root {
+  --bp-primary: #315f9f;
+  --bp-primary-dark: #17324f;
+  --bp-page: #f4f7fb;
+  --bp-surface: #ffffff;
+  --bp-text: #172536;
+  --bp-muted: #718096;
+  --bp-border: #e3eaf2;
+  --bp-shadow: 0 10px 30px rgba(23, 50, 79, 0.08);
+}
+
+/* Shared Bid Player theme for routed screens (Auction engine intentionally excluded). */
+#theme-root app-dashboard .dashboard-container,
+#theme-root app-players .teams-container,
+#theme-root app-teams-list .teams-container,
+#theme-root app-conditional-increments .increments-container,
+#theme-root app-owner-view .ov-container,
+#theme-root app-sponsors .sponsors-container,
+#theme-root app-results .results-container,
+#theme-root app-login,
+#theme-root app-signup,
+#theme-root app-register .register-page {
+  background: var(--bp-page) !important;
+  color: var(--bp-text);
+}
+
+#theme-root app-dashboard .dashboard-header,
+#theme-root app-players .teams-header,
+#theme-root app-teams-list .teams-header,
+#theme-root app-conditional-increments .increments-header,
+#theme-root app-owner-view .bp-branding-header,
+#theme-root app-owner-view .ov-header,
+#theme-root app-sponsors .sponsors-header,
+#theme-root app-results .results-header,
+#theme-root app-register .brand-bar,
+#theme-root app-register .tournament-banner {
+  background: var(--bp-surface) !important;
+  border-color: var(--bp-border) !important;
+  box-shadow: 0 4px 18px rgba(23, 50, 79, 0.06);
+}
+
+#theme-root app-players .tournament-title,
+#theme-root app-teams-list .tournament-title,
+#theme-root app-conditional-increments .tournament-title,
+#theme-root app-sponsors .tournament-title,
+#theme-root app-results .tournament-title,
+#theme-root app-results .page-subtitle,
+#theme-root app-players .page-subtitle,
+#theme-root app-teams-list .page-subtitle,
+#theme-root app-conditional-increments .page-subtitle,
+#theme-root app-sponsors .page-subtitle,
+#theme-root app-owner-view .bp-title,
+#theme-root app-owner-view .auction-title,
+#theme-root app-register .brand-name,
+#theme-root app-register .banner-info h1 {
+  color: var(--bp-primary-dark) !important;
+  text-shadow: none !important;
+}
+
+#theme-root app-players .date-label,
+#theme-root app-players .date-value,
+#theme-root app-teams-list .date-label,
+#theme-root app-teams-list .date-value,
+#theme-root app-conditional-increments .date-label,
+#theme-root app-conditional-increments .date-value,
+#theme-root app-sponsors .date-label,
+#theme-root app-sponsors .date-value,
+#theme-root app-results .tournament-date,
+#theme-root app-register .banner-label,
+#theme-root app-register .banner-date .date-label,
+#theme-root app-register .banner-date .date-value {
+  color: var(--bp-muted) !important;
+}
+
+#theme-root app-players .header-logo-badge,
+#theme-root app-teams-list .header-logo-badge,
+#theme-root app-conditional-increments .header-logo-badge,
+#theme-root app-sponsors .header-logo-badge,
+#theme-root app-results .header-logo-badge {
+  background: #edf3fa !important;
+  border-color: var(--bp-border) !important;
+  box-shadow: none !important;
+}
+
+#theme-root app-dashboard .btn-primary,
+#theme-root app-dashboard .btn-create,
+#theme-root app-players .btn-primary,
+#theme-root app-teams-list .btn-primary,
+#theme-root app-conditional-increments .btn-primary,
+#theme-root app-sponsors .btn-primary,
+#theme-root app-results .btn-primary,
+#theme-root app-results .btn-back-header,
+#theme-root app-login .btn-login,
+#theme-root app-signup .btn-submit,
+#theme-root app-register .btn-submit {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+  border-color: var(--bp-primary-dark) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(23, 50, 79, 0.16);
+}
+
+/* Dashboard tournament cards follow the same navy / blue / neutral system. */
+#theme-root app-dashboard .tournament-card {
+  border: 1px solid var(--bp-border);
+  border-radius: 14px;
+  background: var(--bp-surface);
+  box-shadow: 0 8px 24px rgba(23, 50, 79, 0.07);
+}
+
+#theme-root app-dashboard .tournament-card:hover {
+  box-shadow: 0 14px 32px rgba(23, 50, 79, 0.12);
+}
+
+#theme-root app-dashboard .card-header {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+  color: #ffffff;
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#theme-root app-dashboard .tournament-logo,
+#theme-root app-dashboard .tournament-logo-placeholder {
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+#theme-root app-dashboard .tournament-date {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+}
+
+#theme-root app-dashboard .card-body {
+  border-color: var(--bp-border);
+}
+
+#theme-root app-dashboard .info-item,
+#theme-root app-dashboard .registration-toggle-label {
+  color: var(--bp-muted);
+}
+
+#theme-root app-dashboard .info-item strong {
+  color: var(--bp-text);
+}
+
+#theme-root app-dashboard .status-badge.status-upcoming {
+  background: #edf3fa;
+  color: var(--bp-primary-dark);
+}
+
+#theme-root app-dashboard .status-badge.status-ongoing {
+  background: #eaf5ee;
+  color: #267346;
+}
+
+#theme-root app-dashboard .status-badge.status-completed {
+  background: #f1f5fa;
+  color: #536579;
+}
+
+#theme-root app-dashboard .registration-toggle-row {
+  border-color: var(--bp-border);
+}
+
+#theme-root app-dashboard .reg-config-hint {
+  color: var(--bp-muted);
+}
+
+#theme-root app-dashboard .toggle-spinner {
+  border-color: #dce5ef;
+  border-top-color: var(--bp-primary);
+}
+
+#theme-root app-dashboard .card-actions {
+  background: #f7f9fc;
+  border-top: 1px solid var(--bp-border);
+}
+
+#theme-root app-dashboard .action-btn {
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--bp-primary-dark);
+}
+
+#theme-root app-dashboard .action-btn:hover:not(:disabled),
+#theme-root app-dashboard .action-btn.action-btn-selected {
+  background: #edf3fa;
+  border-color: #b7c9de;
+  color: var(--bp-primary-dark);
+  transform: translateY(-1px);
+}
+
+#theme-root app-dashboard .action-btn:focus-visible {
+  outline: 3px solid rgba(49, 95, 159, 0.22);
+  outline-offset: 2px;
+}
+
+#theme-root app-dashboard .action-btn.action-btn-reset:hover:not(:disabled) {
+  background: #fff3f2;
+  border-color: #f1d0d0;
+  color: #b42323;
+}
+
+#theme-root app-dashboard .theme-picker-trigger.action-btn-selected {
+  background: #edf3fa;
+  border-color: #b7c9de;
+  color: var(--bp-primary-dark);
+}
+
+#theme-root app-dashboard .auction-theme-picker {
+  border-color: var(--bp-border);
+  background: #f8fafc;
+}
+
+#theme-root app-dashboard .btn-primary:hover:not(:disabled),
+#theme-root app-dashboard .btn-create:hover,
+#theme-root app-players .btn-primary:hover:not(:disabled),
+#theme-root app-teams-list .btn-primary:hover:not(:disabled),
+#theme-root app-conditional-increments .btn-primary:hover:not(:disabled),
+#theme-root app-sponsors .btn-primary:hover:not(:disabled),
+#theme-root app-login .btn-login:hover:not(:disabled),
+#theme-root app-signup .btn-submit:hover:not(:disabled),
+#theme-root app-register .btn-submit:hover:not(:disabled) {
+  background: var(--bp-primary) !important;
+  background-image: none !important;
+  border-color: var(--bp-primary) !important;
+}
+
+#theme-root app-players .teams-table thead,
+#theme-root app-teams-list .teams-table thead,
+#theme-root app-conditional-increments .increments-table thead,
+#theme-root app-sponsors .sponsors-table thead,
+#theme-root app-results .results-table thead {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+#theme-root app-results .stats-bar,
+#theme-root app-results .filter-bar {
+  background: #ffffff !important;
+  border-color: var(--bp-border) !important;
+}
+
+#theme-root app-results .stat-item {
+  border-color: var(--bp-border) !important;
+}
+
+#theme-root app-results .stat-value,
+#theme-root app-results .stat-label,
+#theme-root app-results .filter-label,
+#theme-root app-results .empty-state .empty-title,
+#theme-root app-results .empty-state .empty-sub,
+#theme-root app-results .results-loading .loading-text,
+#theme-root app-results .results-error .error-text {
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-results .stat-spend .stat-value,
+#theme-root app-results .player-name {
+  color: var(--bp-primary-dark) !important;
+}
+
+#theme-root app-results .stat-sold .stat-value {
+  color: #24804a !important;
+}
+
+#theme-root app-results .stat-unsold .stat-value {
+  color: #c62828 !important;
+}
+
+#theme-root app-results .table-wrapper {
+  background: #ffffff !important;
+  border-color: var(--bp-border) !important;
+  box-shadow: var(--bp-shadow);
+}
+
+#theme-root app-results .results-table td,
+#theme-root app-results .player-number,
+#theme-root app-results .col-age {
+  color: #465568 !important;
+}
+
+#theme-root app-results .results-table tbody tr {
+  border-color: #edf1f6 !important;
+}
+
+#theme-root app-results .role-badge {
+  background: #edf3fa !important;
+  border-color: #d3e1f1 !important;
+  color: var(--bp-primary-dark) !important;
+}
+
+#theme-root app-results .filter-chip {
+  background: #ffffff !important;
+  border-color: var(--bp-border) !important;
+  color: #465568 !important;
+}
+
+#theme-root app-results .filter-chip.active {
+  background: var(--bp-primary-dark) !important;
+  border-color: var(--bp-primary-dark) !important;
+  color: #ffffff !important;
+}
+
+#theme-root app-owner-view .primary-tab.active,
+#theme-root app-owner-view .squad-idx,
+#theme-root app-dashboard .profile-dropdown-avatar,
+#theme-root app-dashboard .profile-avatar-initials {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+}
+
+#theme-root app-dashboard .confirm-header,
+#theme-root app-players .confirm-header,
+#theme-root app-teams-list .confirm-header,
+#theme-root app-conditional-increments .confirm-header,
+#theme-root app-sponsors .confirm-header,
+#theme-root app-dashboard .modal-header:not(.success-header):not(.error-header),
+#theme-root app-players .modal-header:not(.success-header):not(.error-header),
+#theme-root app-teams-list .modal-header:not(.success-header):not(.error-header),
+#theme-root app-conditional-increments .modal-header:not(.success-header):not(.error-header),
+#theme-root app-sponsors .modal-header:not(.success-header):not(.error-header) {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+}
+
+#theme-root app-login .login-card,
+#theme-root app-signup .signup-card {
+  background: #ffffff !important;
+  border: 1px solid var(--bp-border) !important;
+  box-shadow: var(--bp-shadow);
+  color: var(--bp-text);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#theme-root app-login .card-header h2,
+#theme-root app-signup .card-header h2,
+#theme-root app-login .brand,
+#theme-root app-signup .brand {
+  color: var(--bp-primary-dark) !important;
+}
+
+#theme-root app-login .card-header p,
+#theme-root app-signup .card-header p,
+#theme-root app-login .card-footer p,
+#theme-root app-login .back-btn,
+#theme-root app-signup .back-btn {
+  color: var(--bp-muted) !important;
+}
+
+#theme-root app-login .back-btn,
+#theme-root app-signup .back-btn {
+  background: #ffffff !important;
+  border-color: var(--bp-border) !important;
+}
+
+#theme-root app-login .card-footer {
+  border-color: var(--bp-border) !important;
+}
+
+#theme-root app-login .card-footer a,
+#theme-root app-login .forgot-link,
+#theme-root app-signup .signup-card a,
+#theme-root app-signup .brand-accent {
+  color: var(--bp-primary) !important;
+}
+
+#theme-root app-dashboard app-email-verification .ev-modal {
+  background: #ffffff !important;
+  border-color: var(--bp-border) !important;
+  box-shadow: var(--bp-shadow);
+}
+
+#theme-root app-dashboard app-email-verification .ev-title,
+#theme-root app-dashboard app-email-verification .ev-subtitle,
+#theme-root app-dashboard app-email-verification .ev-subtitle strong {
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-dashboard app-email-verification .ev-email-pill,
+#theme-root app-dashboard app-email-verification .ev-email-input,
+#theme-root app-dashboard app-email-verification .ev-otp-box {
+  background: #f4f7fb !important;
+  border-color: var(--bp-border) !important;
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-dashboard app-email-verification .btn-ev-primary,
+#theme-root app-dashboard app-email-verification .btn-ev-edit-confirm {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+#theme-root app-dashboard app-email-verification .btn-ev-close,
+#theme-root app-dashboard app-email-verification .btn-ev-edit-cancel {
+  background: #f4f7fb !important;
+  color: var(--bp-primary-dark) !important;
+}
+
+#theme-root app-login .login-card label,
+#theme-root app-signup .signup-card label {
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-login .login-card input,
+#theme-root app-signup .signup-card input,
+#theme-root app-signup .signup-card select {
+  background: #ffffff !important;
+  border-color: var(--bp-border) !important;
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-register .banner-date,
+#theme-root app-register .sport-badge {
+  background: #edf3fa !important;
+  border-color: var(--bp-border) !important;
+  color: var(--bp-primary-dark) !important;
+}
+
+#theme-root app-register .form-card {
+  border: 1px solid var(--bp-border);
+  box-shadow: var(--bp-shadow);
+}
+
+/* Finish the shared theme on page-specific tables, loading states, and controls. */
+#theme-root app-players .players-table thead,
+#theme-root app-players .players-table thead tr {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+#theme-root app-players .teams-loading-screen,
+#theme-root app-teams-list .teams-loading-screen,
+#theme-root app-owner-view .ov-loading-screen {
+  background: var(--bp-page) !important;
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-players .loading-title,
+#theme-root app-teams-list .loading-title,
+#theme-root app-owner-view .loading-title,
+#theme-root app-players .loading-subtitle,
+#theme-root app-teams-list .loading-subtitle,
+#theme-root app-owner-view .loading-subtitle {
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-players .spinner-circle,
+#theme-root app-teams-list .spinner-circle,
+#theme-root app-owner-view .spinner-circle,
+#theme-root app-conditional-increments .spinner,
+#theme-root app-results .spinner-circle {
+  border-color: #dce5ef !important;
+  border-top-color: var(--bp-primary) !important;
+}
+
+#theme-root app-players .player-stats-bar,
+#theme-root app-players .search-sort-bar,
+#theme-root app-teams-list .teams-content,
+#theme-root app-conditional-increments .info-banner,
+#theme-root app-conditional-increments .table-wrapper,
+#theme-root app-sponsors .grid-container,
+#theme-root app-owner-view .summary-chip,
+#theme-root app-owner-view .tab-panel {
+  background: var(--bp-surface) !important;
+  border-color: var(--bp-border) !important;
+  box-shadow: 0 6px 20px rgba(23, 50, 79, 0.05);
+}
+
+#theme-root app-players .sortable.active,
+#theme-root app-players .sort-btn.active,
+#theme-root app-owner-view .chip-total {
+  background: #edf3fa !important;
+  color: var(--bp-primary-dark) !important;
+  border-color: #d3e1f1 !important;
+}
+
+#theme-root app-owner-view .filter-tabs,
+#theme-root app-owner-view .primary-tabs {
+  background: #eaf0f7 !important;
+  border-color: var(--bp-border) !important;
+}
+
+#theme-root app-owner-view .tab-btn.active {
+  background: var(--bp-primary-dark) !important;
+  color: #ffffff !important;
+  border-color: var(--bp-primary-dark) !important;
+}
+
+#theme-root app-owner-view .primary-tab.active {
+  color: #ffffff !important;
+}
+
+#theme-root app-dashboard .profile-avatar-btn,
+#theme-root app-dashboard .profile-dropdown-header {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+}
+
+#theme-root app-sponsors .no-sponsors,
+#theme-root app-dashboard .no-sponsors {
+  color: var(--bp-muted) !important;
+}
+
+#theme-root app-players .btn-back-light,
+#theme-root app-teams-list .btn-back-light,
+#theme-root app-conditional-increments .btn-back-light,
+#theme-root app-sponsors .btn-back-light,
+#theme-root app-owner-view .btn-back-light,
+#theme-root app-results .btn-back,
+#theme-root app-results .btn-back-header,
+#theme-root app-login .back-btn,
+#theme-root app-signup .back-btn {
+  border-color: var(--bp-border) !important;
+}
+
+#theme-root app-players .table-wrapper,
+#theme-root app-teams-list .table-wrapper,
+#theme-root app-conditional-increments .table-wrapper,
+#theme-root app-sponsors .grid-container {
+  border-color: var(--bp-border) !important;
+  box-shadow: var(--bp-shadow);
+}
+
+#theme-root app-players .players-table tbody tr,
+#theme-root app-teams-list .teams-table tbody tr,
+#theme-root app-conditional-increments .increments-table tbody tr,
+#theme-root app-sponsors .sponsors-table tbody tr {
+  border-color: #edf1f6 !important;
+}
+
+#theme-root app-players .players-table tbody tr:hover,
+#theme-root app-teams-list .teams-table tbody tr:hover,
+#theme-root app-conditional-increments .increments-table tbody tr:hover,
+#theme-root app-sponsors .sponsors-table tbody tr:hover {
+  background: #f7f9fc !important;
+}
+
+#theme-root app-register .section-title,
+#theme-root app-register .banner-label {
+  color: var(--bp-primary) !important;
+}
+
+#theme-root app-register .form-card h2,
+#theme-root app-register .form-card label {
+  color: var(--bp-text) !important;
+}
+
+#theme-root app-register .form-card input,
+#theme-root app-register .form-card select,
+#theme-root app-register .form-card textarea {
+  border-color: var(--bp-border) !important;
+}
+
+#theme-root app-register .form-card input:focus,
+#theme-root app-register .form-card select:focus,
+#theme-root app-register .form-card textarea:focus {
+  border-color: var(--bp-primary) !important;
+  box-shadow: 0 0 0 3px rgba(49, 95, 159, 0.1) !important;
+}
+
+#theme-root app-register .crop-modal,
+#theme-root app-register .success-card,
+#theme-root app-register .not-found {
+  background: var(--bp-surface) !important;
+  border-color: var(--bp-border) !important;
+  color: var(--bp-text) !important;
+  box-shadow: var(--bp-shadow);
+}
+
+#theme-root app-register .crop-modal-header,
+#theme-root app-register .crop-confirm-btn {
+  background: var(--bp-primary-dark) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+#theme-root app-register .crop-cancel-btn {
+  background: #edf3fa !important;
+  color: var(--bp-primary-dark) !important;
+}
+
+#theme-root app-login .back-btn:hover,
+#theme-root app-signup .back-btn:hover {
+  background: #edf3fa !important;
+  color: var(--bp-primary-dark) !important;
+}
+
+@media (max-width: 640px) {
+  #theme-root app-players .player-stats-bar,
+  #theme-root app-players .search-sort-bar,
+  #theme-root app-teams-list .teams-content,
+  #theme-root app-conditional-increments .increments-content,
+  #theme-root app-sponsors .sponsors-content,
+  #theme-root app-results .results-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

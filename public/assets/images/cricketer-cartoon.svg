@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">Cartoon cricketer</title>
+  <desc id="desc">A friendly illustrated cricket batter in a navy helmet and blue jersey, holding a bat.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8f1fb"/>
+      <stop offset="1" stop-color="#cbdcf0"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#315f9f"/>
+      <stop offset="1" stop-color="#17324f"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg)"/>
+  <circle cx="120" cy="112" r="91" fill="#fff" opacity=".28"/>
+  <!-- cricket bat -->
+  <g transform="rotate(24 191 98)">
+    <rect x="178" y="24" width="19" height="52" rx="7" fill="#d3a66b" stroke="#8d673d" stroke-width="3"/>
+    <path d="M174 70h27v105q0 11-13.5 18Q174 186 174 175z" fill="#e4c18e" stroke="#8d673d" stroke-width="4"/>
+    <path d="M180 83v80" stroke="#f5dfb9" stroke-width="3" opacity=".8"/>
+  </g>
+  <!-- shoulders and jersey -->
+  <path d="M48 224q5-58 45-70h54q40 12 45 70z" fill="url(#shirt)"/>
+  <path d="m94 154 26 29 26-29" fill="#f7f9fc"/>
+  <path d="m108 166 12 16 12-16" fill="#79a7e8"/>
+  <!-- neck -->
+  <path d="M103 130h34v34q-17 16-34 0z" fill="#bd7958"/>
+  <!-- face -->
+  <path d="M77 88q0-42 43-42t43 42v29q0 39-43 48-43-9-43-48z" fill="#d99570"/>
+  <path d="M79 105q-12-8-15 4 0 15 16 17m82-21q12-8 15 4 0 15-16 17" fill="#c98261"/>
+  <!-- helmet -->
+  <path d="M68 92q0-61 52-61t52 61h-12q-10-25-40-25T80 92z" fill="#17324f"/>
+  <path d="M67 89h107q3 0 3 5v8H65v-8q0-5 2-5z" fill="#315f9f" stroke="#17324f" stroke-width="4"/>
+  <path d="M92 93q28-13 57 0m-48 1 4 25m13-27 2 28m13-27-1 25" fill="none" stroke="#e9f1fb" stroke-width="3" stroke-linecap="round"/>
+  <!-- face details -->
+  <path d="M98 122q7-5 14 0m18 0q7-5 14 0" fill="none" stroke="#49352f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="106" cy="128" r="2.5" fill="#17324f"/>
+  <circle cx="137" cy="128" r="2.5" fill="#17324f"/>
+  <path d="M115 145q6 5 13 0" fill="none" stroke="#8f4e45" stroke-width="3" stroke-linecap="round"/>
+  <!-- jersey details -->
+  <path d="M62 192q23 10 43 2m73-2q-20 10-40 2" fill="none" stroke="#79a7e8" stroke-width="4" opacity=".8"/>
+  <circle cx="120" cy="205" r="5" fill="#dce9f8"/>
+</svg>

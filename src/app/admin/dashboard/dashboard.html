@@ -9,6 +9,12 @@
       </div>
     </div>
     <div class="header-right">
+      <button class="btn-services" type="button" (click)="openServicesModal()">
+        <span aria-hidden="true">★</span> Services
+      </button>
+      <button class="btn-services" type="button" (click)="goToHome()">
+        <span aria-hidden="true">🏠</span> Go To Home
+      </button>
       <button class="btn-create" (click)="openCreateModal()">＋ Create Tournament</button>
       <!-- Profile Avatar Menu -->
       <div class="profile-menu-wrap" (click)="$event.stopPropagation()">
@@ -47,7 +53,11 @@
 
     <!-- Tournaments Grid -->
     <div class="tournaments-grid" *ngIf="!isLoading">
-      <div class="tournament-card" *ngFor="let tournament of tournaments">
+      <div
+        class="tournament-card"
+        *ngFor="let tournament of tournaments"
+        [class.has-open-panel]="themePickerTournamentId === tournament.id || helpPopupTournamentId === tournament.id"
+      >
         <div class="card-header">
           <div class="tournament-logo-wrap">
             <img *ngIf="tournament.logoUrl" [src]="tournament.logoUrl" [alt]="tournament.name" class="tournament-logo" />
@@ -60,6 +70,10 @@
         <div class="card-body">
           <div class="tournament-info">
             <div class="info-grid">
+              <span class="info-item tournament-id">
+                <strong>Tournament ID:</strong>
+                <span class="tournament-id-value">{{ tournament.id }}</span>
+              </span>
               <span class="info-item">
                 <strong>Teams:</strong> {{ tournament.totalTeams }}
               </span>
@@ -135,6 +149,16 @@
             <span class="tooltip">Registration Link</span>
           </button>
           <button
+            class="action-btn theme-picker-trigger"
+            [class.action-btn-selected]="themePickerTournamentId === tournament.id"
+            [attr.aria-expanded]="themePickerTournamentId === tournament.id"
+            [attr.aria-label]="'Choose auction theme. Current theme: ' + getAuctionThemeName(tournament.id)"
+            (click)="openAuctionThemePicker(tournament.id)"
+          >
+            <span class="icon">🎨</span>
+            <span class="tooltip">Auction Theme</span>
+          </button>
+          <button
             class="action-btn"
             (click)="startAuction(tournament.id)"
             [disabled]="isAuctionDatePast(tournament.date)"
@@ -171,9 +195,130 @@
             <span class="icon">🗑️</span>
             <span class="tooltip">Delete</span>
           </button>
+          <button
+            type="button"
+            class="action-btn help-action-btn"
+            [class.action-btn-selected]="helpPopupTournamentId === tournament.id"
+            [attr.aria-expanded]="helpPopupTournamentId === tournament.id"
+            [attr.aria-controls]="'tournament-help-' + tournament.id"
+            aria-label="Need help? Contact support"
+            (click)="toggleTournamentHelp(tournament.id, $event)"
+          >
+            <span class="icon">?</span>
+            <span class="tooltip">Need help?</span>
+          </button>
         </div>
+
+        <section
+          class="tournament-help-popup"
+          *ngIf="helpPopupTournamentId === tournament.id"
+          [id]="'tournament-help-' + tournament.id"
+          aria-label="Contact Bid Players support"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="help-popup-heading">
+            <div>
+              <span class="help-kicker">We're here to help</span>
+              <h3>Need help?</h3>
+            </div>
+            <button type="button" class="help-popup-close" (click)="closeTournamentHelp($event)" aria-label="Close help options">✕</button>
+          </div>
+          <p class="help-popup-copy">Get support with tournament setup, player registration, or auction day.</p>
+          <div class="help-contact-options">
+            <a class="help-contact-option" href="mailto:auction.deck&#64;gmail.com">
+              <span class="help-contact-icon">✉</span>
+              <span><strong>Email us</strong><small>auction.deck&#64;gmail.com</small></span>
+              <span class="help-contact-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="help-contact-option whatsapp" href="https://wa.me/916360634388" target="_blank" rel="noopener noreferrer">
+              <span class="help-contact-icon">◉</span>
+              <span><strong>WhatsApp us</strong><small>+91 6360634388</small></span>
+              <span class="help-contact-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="help-hours">Available Mon–Sun, 24 × 7</p>
+        </section>
+
+        <section class="auction-theme-picker" *ngIf="themePickerTournamentId === tournament.id" aria-label="Choose auction screen theme">
+          <div class="theme-picker-heading">
+            <div>
+              <span class="theme-picker-kicker">Personalize the screen</span>
+              <h3>Auction theme</h3>
+            </div>
+            <button type="button" class="theme-picker-close" (click)="closeAuctionThemePicker()" aria-label="Close theme picker">✕</button>
+          </div>
+          <p class="theme-picker-description">Choose the colors and player entrance animation for this tournament. The auction controls stay the same.</p>
+          <div class="auction-theme-options" role="radiogroup" [attr.aria-label]="'Auction theme for ' + tournament.name">
+            <button
+              *ngFor="let theme of auctionThemes"
+              type="button"
+              class="auction-theme-option"
+              [class.selected]="getAuctionTheme(tournament.id) === theme.id"
+              role="radio"
+              [attr.aria-checked]="getAuctionTheme(tournament.id) === theme.id"
+              (click)="selectAuctionTheme(tournament.id, theme.id)"
+            >
+              <span class="theme-swatch" [style.backgroundColor]="theme.accent" aria-hidden="true"></span>
+              <span class="theme-option-copy">
+                <strong>{{ theme.name }}</strong>
+                <small>{{ theme.description }}</small>
+                <span class="theme-animation-label">{{ theme.animation }}</span>
+              </span>
+              <span class="theme-selected-check" *ngIf="getAuctionTheme(tournament.id) === theme.id" aria-hidden="true">✓</span>
+            </button>
+          </div>
+          <p class="theme-save-note">Saved for this tournament on this browser.</p>
+        </section>
       </div>
     </div>
+  </div>
+
+  <!-- Optional paid services -->
+  <div class="modal-overlay services-overlay" *ngIf="showServicesModal" (click)="closeServicesModal()">
+    <section class="services-modal" role="dialog" aria-modal="true" aria-labelledby="services-modal-title" (click)="$event.stopPropagation()" (keydown.escape)="closeServicesModal()" tabindex="-1">
+      <button class="services-modal-close" type="button" (click)="closeServicesModal()" aria-label="Close services">✕</button>
+      <div class="services-modal-intro">
+        <span class="services-modal-icon" aria-hidden="true">★</span>
+        <span class="services-eyebrow">Make your auction even better</span>
+        <h2 id="services-modal-title">Optional services</h2>
+        <p>Choose the extras you’re interested in. Our team will confirm availability and pricing with you.</p>
+      </div>
+
+      <div class="services-options" role="group" aria-label="Available paid services">
+        <button
+          *ngFor="let service of optionalServices"
+          type="button"
+          class="service-option"
+          [class.selected]="selectedServiceIds.has(service.id)"
+          role="checkbox"
+          [attr.aria-checked]="selectedServiceIds.has(service.id)"
+          (click)="toggleOptionalService(service.id)"
+        >
+          <span class="service-option-icon" aria-hidden="true">{{ service.icon }}</span>
+          <span class="service-option-copy">
+            <strong>{{ service.name }}</strong>
+            <small>{{ service.description }}</small>
+            <span class="service-price"><span aria-hidden="true">★</span> {{ service.price }}</span>
+          </span>
+          <span class="service-check" aria-hidden="true">{{ selectedServiceIds.has(service.id) ? '✓' : '+' }}</span>
+        </button>
+      </div>
+
+      <div class="services-modal-footer">
+        <span class="services-selection-count" aria-live="polite">
+          {{ selectedServices.length ? selectedServices.length + ' service' + (selectedServices.length === 1 ? '' : 's') + ' selected' : 'Select one or more services to enquire' }}
+        </span>
+        <div class="services-contact-actions">
+          <button type="button" class="services-contact-btn whatsapp" [disabled]="selectedServices.length === 0" (click)="requestServicesOnWhatsApp()">
+            WhatsApp us
+          </button>
+          <a class="services-contact-btn email" [class.disabled]="selectedServices.length === 0" [attr.aria-disabled]="selectedServices.length === 0" [attr.tabindex]="selectedServices.length ? 0 : -1" [attr.href]="selectedServices.length ? serviceRequestEmailLink : null">
+            Email us
+          </a>
+        </div>
+        <p class="services-support-details">auction.deck&#64;gmail.com <span>·</span> +91 6360634388 <span>·</span> Mon–Sun, 24 × 7</p>
+      </div>
+    </section>
   </div>
 
   <!-- Create Tournament Modal -->

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
   {
@@ -8,10 +9,12 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./auth/login/login').then(m => m.Login)
   },
   {
     path: 'signup',
+    canActivate: [guestGuard],
     loadComponent: () => import('./auth/signup/signup').then(m => m.Signup)
   },
   {

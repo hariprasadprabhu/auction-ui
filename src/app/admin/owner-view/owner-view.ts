@@ -8,7 +8,7 @@ import { OwnerViewService } from '../../core/services/owner-view.service';
 import { AuctionPlayerService } from '../../core/services/auction-player.service';
 import { AuctionEventService } from '../../core/services/auction-event.service';
 import { TeamService } from '../../core/services/team.service';
-import { NormalizePhotoUrlPipe } from '../../core/pipes/normalize-photo-url.pipe';
+import { NormalizePhotoUrlCachedPipe } from '../../core/pipes/normalize-photo-url-cached.pipe';
 import {
   AuctionPlayer,
   OwnerViewResponse,
@@ -19,7 +19,7 @@ import {
 @Component({
   selector: 'app-owner-view',
   standalone: true,
-  imports: [CommonModule, NormalizePhotoUrlPipe],
+  imports: [CommonModule, NormalizePhotoUrlCachedPipe],
   templateUrl: './owner-view.html',
   styleUrls: ['./owner-view.scss'],
 })
@@ -33,7 +33,7 @@ export class OwnerView implements OnInit, OnDestroy {
 
   mainTab: 'players' | 'owners' = 'players';
   playerFilter: 'all' | 'sold' | 'unsold' | 'available' = 'all';
-  playerPageSize = 18;
+  playerPageSize = 10;
   playerCurrentPage = 1;
   playerSearchTerm = '';
 
@@ -280,6 +280,16 @@ export class OwnerView implements OnInit, OnDestroy {
 
   get playerPageCount(): number {
     return Math.max(1, Math.ceil(this.filteredPlayers.length / this.playerPageSize));
+  }
+
+  get firstVisiblePlayer(): number {
+    return this.filteredPlayers.length === 0
+      ? 0
+      : (this.playerCurrentPage - 1) * this.playerPageSize + 1;
+  }
+
+  get lastVisiblePlayer(): number {
+    return Math.min(this.playerCurrentPage * this.playerPageSize, this.filteredPlayers.length);
   }
 
   get soldCount()      { return this.auctionPlayers.filter(p => p.auctionStatus === 'SOLD').length; }
