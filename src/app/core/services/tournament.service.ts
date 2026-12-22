@@ -1,19 +1,48 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { map, catchError, finalize, shareReplay, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Tournament, CreateTournamentRequest, UpdateTournamentRequest, RegistrationFieldConfig } from '../../models';
 
 @Injectable({ providedIn: 'root' })
 export class TournamentService {
+  private static readonly UPCOMING_CACHE_KEY = 'bidplayers.upcoming-tournaments';
+  private static readonly UPCOMING_CACHE_TTL_MS = 4 * 60 * 60 * 1000;
+
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
+  private upcomingCache:
+    | { expiresAt: number; tournaments: Tournament[] }
+    | null = null;
+  private upcomingRequest$: Observable<Tournament[]> | null = null;
 
   getAll(): Observable<Tournament[]> {
     return this.http
       .get<Tournament[]>(`${this.apiUrl}/tournaments`)
       .pipe(map((list) => list.map((t) => this.mapTournament(t))));
+  }
+
+  getUpcoming(): Observable<Tournament[]> {
+    const cached = this.readUpcomingCache();
+    if (cached) {
+      return of(cached);
+    }
+
+    if (!this.upcomingRequest$) {
+      this.upcomingRequest$ = this.http
+        .get<Tournament[]>(`${this.apiUrl}/tournaments/upcoming`)
+        .pipe(
+          map((list) => list.map((t) => this.mapTournament(t))),
+          tap((tournaments) => this.writeUpcomingCache(tournaments)),
+          finalize(() => {
+            this.upcomingRequest$ = null;
+          }),
+          shareReplay({ bufferSize: 1, refCount: false }),
+        );
+    }
+
+    return this.upcomingRequest$;
   }
 
   getById(id: number | string): Observable<Tournament> {
@@ -171,5 +200,64 @@ export class TournamentService {
         : (t.initialIncrement !== undefined && t.initialIncrement !== null ? t.initialIncrement : 0),
       logoUrl: this.normalizeUrl(t.logoUrl),
     };
+  }
+
+  private readUpcomingCache(): Tournament[] | null {
+    const now = Date.now();
+    if (this.upcomingCache && this.upcomingCache.expiresAt > now) {
+      return this.upcomingCache.tournaments;
+    }
+
+    this.upcomingCache = null;
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    try {
+      const stored = localStorage.getItem(TournamentService.UPCOMING_CACHE_KEY);
+      if (!stored) {
+        return null;
+      }
+
+      const cache = JSON.parse(stored) as {
+        expiresAt?: number;
+        tournaments?: Tournament[];
+      };
+      if (
+        typeof cache.expiresAt !== 'number' ||
+        cache.expiresAt <= now ||
+        !Array.isArray(cache.tournaments)
+      ) {
+        localStorage.removeItem(TournamentService.UPCOMING_CACHE_KEY);
+        return null;
+      }
+
+      this.upcomingCache = {
+        expiresAt: cache.expiresAt,
+        tournaments: cache.tournaments.map((t) => this.mapTournament(t)),
+      };
+      return this.upcomingCache.tournaments;
+    } catch (error) {
+      console.warn('Unable to read upcoming tournaments cache.', error);
+      return null;
+    }
+  }
+
+  private writeUpcomingCache(tournaments: Tournament[]): void {
+    const cache = {
+      expiresAt: Date.now() + TournamentService.UPCOMING_CACHE_TTL_MS,
+      tournaments,
+    };
+    this.upcomingCache = cache;
+
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    try {
+      localStorage.setItem(TournamentService.UPCOMING_CACHE_KEY, JSON.stringify(cache));
+    } catch (error) {
+      console.warn('Unable to store upcoming tournaments cache.', error);
+    }
   }
 }

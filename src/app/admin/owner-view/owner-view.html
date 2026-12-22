@@ -111,7 +111,13 @@
 
       <div class="players-grid">
         <article class="player-card" *ngFor="let player of paginatedPlayers" [ngClass]="'card-' + (player.auctionStatus | lowercase)">
-          <img [src]="player.photoUrl | normalizePhotoUrl" [alt]="player.firstName" class="player-photo" />
+          <img
+            [src]="player.photoUrl | normalizePhotoUrlCached | async"
+            [alt]="player.firstName"
+            class="player-photo"
+            loading="lazy"
+            decoding="async"
+          />
           <div class="player-card-body">
             <p class="player-name">{{ player.firstName }} {{ player.lastName }}</p>
             <p class="player-meta">{{ player.role }} · {{ player.age || 'N/A' }} yrs · India</p>
@@ -169,7 +175,14 @@
           (click)="openTeamDetail(stats)" (keydown.enter)="openTeamDetail(stats)"
           (keydown.space)="$event.preventDefault(); openTeamDetail(stats)">
           <div class="tpc-header">
-            <img *ngIf="getTeamLogoUrl(stats.team.id); else teamLogoPlaceholder" [src]="getTeamLogoUrl(stats.team.id)" [alt]="stats.team.name + ' logo'" class="tpc-logo" />
+            <img
+              *ngIf="getTeamLogoUrl(stats.team.id); else teamLogoPlaceholder"
+              [src]="getTeamLogoUrl(stats.team.id) | normalizePhotoUrlCached | async"
+              [alt]="stats.team.name + ' logo'"
+              class="tpc-logo"
+              loading="lazy"
+              decoding="async"
+            />
             <ng-template #teamLogoPlaceholder><span class="tpc-logo tpc-logo-placeholder" aria-hidden="true">{{ stats.team.name.charAt(0) }}</span></ng-template>
             <div class="tpc-info">
               <h3 class="tpc-name">{{ stats.team.name }}</h3>
@@ -231,7 +244,13 @@
       <button class="modal-close" (click)="closeTeamDetail()">✕</button>
 
       <div class="modal-team-header" *ngIf="selectedTeam">
-        <img *ngIf="getTeamLogoUrl(selectedTeam.team.id); else detailTeamLogoPlaceholder" [src]="getTeamLogoUrl(selectedTeam.team.id)" [alt]="selectedTeam.team.name + ' logo'" class="modal-logo" />
+        <img
+          *ngIf="getTeamLogoUrl(selectedTeam.team.id); else detailTeamLogoPlaceholder"
+          [src]="getTeamLogoUrl(selectedTeam.team.id) | normalizePhotoUrlCached | async"
+          [alt]="selectedTeam.team.name + ' logo'"
+          class="modal-logo"
+          decoding="async"
+        />
         <ng-template #detailTeamLogoPlaceholder><span class="modal-logo modal-logo-placeholder" aria-hidden="true">{{ selectedTeam.team.name.charAt(0) }}</span></ng-template>
         <div class="modal-team-meta">
           <h2>{{ selectedTeam.team.name }}</h2>
@@ -269,9 +288,11 @@
           <span class="squad-idx">{{ i + 1 }}</span>
           <img
             *ngIf="getPlayerPhoto(p.auctionPlayerId)"
-            [src]="getPlayerPhoto(p.auctionPlayerId)"
+            [src]="getPlayerPhoto(p.auctionPlayerId) | normalizePhotoUrlCached | async"
             [alt]="p.firstName"
             class="squad-photo"
+            loading="lazy"
+            decoding="async"
           />
           <div class="squad-info">
             <span class="squad-name">{{ p.firstName }} {{ p.lastName }}</span>

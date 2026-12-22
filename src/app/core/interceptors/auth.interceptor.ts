@@ -27,6 +27,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
+  // Upcoming tournaments power the public home page and never require auth.
+  if (req.url.endsWith('/tournaments/upcoming')) {
+    return next(req);
+  }
+
   const token = authService.getToken();
   const authReq = token ? attachToken(req, token) : req;
 

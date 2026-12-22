@@ -22,20 +22,6 @@ export class Dashboard implements OnInit, OnDestroy {
   readonly auctionThemes = AUCTION_THEMES;
   readonly optionalServices = [
     {
-      id: 'priority-support',
-      icon: '⚡',
-      name: 'Priority Auction Support',
-      description: 'Get priority help from our team before and during auction day.',
-      price: 'Paid · Custom quote',
-    },
-    {
-      id: 'sponsor-branding',
-      icon: '🎨',
-      name: 'Custom Sponsor Branding',
-      description: 'Add sponsor branding to your auction experience.',
-      price: 'Paid · Custom quote',
-    },
-    {
       id: 'auction-host',
       icon: '🎙️',
       name: 'Dedicated Auction Host',
@@ -43,10 +29,10 @@ export class Dashboard implements OnInit, OnDestroy {
       price: 'Paid · Custom quote',
     },
     {
-      id: 'post-auction-report',
+      id: 'End-to-end',
       icon: '📊',
-      name: 'Post-Auction Report',
-      description: 'Receive a clear summary of your auction results and team spending.',
+      name: 'End to End Auction management',
+      description: 'Get this service and we take care from registering players to running auction with the experienced Host.',
       price: 'Paid · Custom quote',
     },
     {
@@ -54,7 +40,7 @@ export class Dashboard implements OnInit, OnDestroy {
       icon: '👥',
       name: 'Additional Teams',
       description: 'Expand beyond the two teams included in the free plan.',
-      price: '₹70 per additional team',
+      price: '₹100 per additional team',
     },
   ] as const;
   showServicesModal = false;
@@ -219,6 +205,10 @@ export class Dashboard implements OnInit, OnDestroy {
     // Token and emailVerified flag are already persisted by verifyEmailOtp.
     // Hard-reload so the entire app re-initialises with the new token.
     window.location.reload();
+  }
+  goToHome()
+  {
+    this.router.navigate(['/']);
   }
 
   onEmailChanged(newEmail: string): void {
@@ -1004,7 +994,7 @@ export class Dashboard implements OnInit, OnDestroy {
   logout() {
     sessionStorage.removeItem(this.VERIFY_PROMPTED_KEY);
     this.authService.logout();
-    this.router.navigate(['/login']);
+    this.router.navigate(['/']);
   }
 
   toggleProfileMenu() {

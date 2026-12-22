@@ -12,9 +12,13 @@
       <a (click)="scrollTo('packages')">Packages</a>
       <a (click)="scrollTo('support')">Support</a>
       <a (click)="scrollTo('contact')">Contact</a>
-      <div class="nav-cta">
+
+      <div *ngIf="!isLoggedIn" class="nav-cta">
         <button class="btn-outline" (click)="goToLogin()">Login</button>
         <button class="btn-primary" (click)="goToSignup()">Register</button>
+      </div>
+      <div *ngIf="isLoggedIn" class="nav-cta">
+        <button class="btn-primary" (click)="goToDashboard()">Go To Dashboard</button>
       </div>
     </div>
 
@@ -43,8 +47,11 @@
       <button class="btn-hero-primary" (click)="scrollTo('packages')">
         🚀 Explore Packages
       </button>
-      <button class="btn-hero-outline" (click)="goToLogin()">
+      <button *ngIf="!isLoggedIn" class="btn-hero-outline" (click)="goToLogin()">
         🔑 Login
+      </button>
+      <button *ngIf="isLoggedIn" class="btn-hero-primary" (click)="goToLogin()">
+        Go To Dashboard
       </button>
     </div>
   </div>
@@ -98,24 +105,31 @@
     </div>
 
     <div class="auction-list">
-      @for (auction of auctions; track auction.name) {
+      @if (auctionsLoading) {
+        <p class="auction-demo-note" role="status">Loading auctions...</p>
+      } @else if (auctionsError) {
+        <p class="auction-demo-note" role="alert">{{ auctionsError }}</p>
+      } @else if (auctions.length === 0) {
+        <p class="auction-demo-note">No ongoing or upcoming auctions are available.</p>
+      }
+
+      @for (auction of auctions; track auction.id) {
         <article class="auction-list-card reveal">
           <div class="auction-date-block">
             <span class="auction-calendar-icon" aria-hidden="true">▦</span>
-            <span>{{ auction.date }}</span>
+            <span>{{ formatAuctionDate(auction.date) }}</span>
           </div>
           <div class="auction-list-info">
             <h3>{{ auction.name }}</h3>
-            <p><span aria-hidden="true">⌖</span> {{ auction.place }}</p>
+            <p>{{ auction.sport }} · {{ auction.totalTeams }} teams · {{ auction.totalPlayers }} players</p>
           </div>
-          <span class="auction-status" [class.live]="auction.status === 'Live'">
-            @if (auction.status === 'Live') { <span class="live-dot"></span> }
-            {{ auction.status }}
+          <span class="auction-status" [class.live]="auction.status === 'ONGOING'">
+            @if (auction.status === 'ONGOING') { <span class="live-dot"></span> }
+            {{ formatAuctionStatus(auction.status) }}
           </span>
         </article>
       }
     </div>
-    <p class="auction-demo-note">Sample auction listings for preview</p>
   </div>
 </section>
 
@@ -227,11 +241,11 @@
         <h3>Pro</h3>
         <div class="pkg-tagline">As your league grows, so do we</div>
         <div class="pkg-price">
-          <span class="price-amount">₹70</span>
-          <span class="price-label">per team (after 2 free)</span>
+          <span class="price-amount">₹100</span>
+          <span class="price-label">per team (after 2 free teams)</span>
         </div>
         <ul class="pkg-features">
-          <li>✅ Free 2 Teams, then ₹70/Team</li>
+          <li>✅ Free 2 Teams, then ₹100/Team</li>
           <li>✅ Full Auction Engine</li>
           <li>✅ Player Registration Links</li>
           <li>✅ Team Budget Tracker</li>
@@ -256,8 +270,8 @@
         <ul class="pkg-features">
           <li>✅ Everything in Pro Package</li>
           <li>✅ Unlimited Teams</li>
-          <li>✅ Virtual Support During Auction</li>
-          <li>✅ Priority Support</li>
+          <li>✅ In Person Support During Auction</li>
+          <li>✅ Priority Virtual Support</li>
           <li>✅ Custom Branding for Sponsors</li>
           <li>✅ Dedicated Auction Host</li>
           <li>✅ Post-Auction Summary Report</li>
@@ -336,7 +350,7 @@
       <h4>Packages</h4>
       <ul>
         <li><a (click)="scrollTo('packages')">Starter — Free</a></li>
-        <li><a (click)="scrollTo('packages')">Pro — ₹70/Team</a></li>
+        <li><a (click)="scrollTo('packages')">Pro — ₹100/Team</a></li>
         <li><a (click)="scrollTo('packages')">Full Service</a></li>
       </ul>
     </div>

@@ -1,44 +1,50 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, AfterViewInit, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../core/services/auth.service';
+import { NgIf } from '@angular/common';
+import { Tournament } from '../models';
+import { TournamentService } from '../core/services/tournament.service';
 
 @Component({
   selector: 'app-home',
-  imports: [],
+  imports: [NgIf],
   templateUrl: './home.html',
   styleUrls: ['./home.scss'],
 })
-export class Home implements AfterViewInit {
+export class Home implements AfterViewInit, OnInit {
   mobileMenuOpen = false;
+  isLoggedIn = false;
+  auctions: Tournament[] = [];
+  auctionsLoading = true;
+  auctionsError = '';
 
-  get auctions() {
-    const today = new Date();
-    const dateForOffset = (offset: number) =>
-      new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-    const formatDate = (date: Date) =>
-      new Intl.DateTimeFormat('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      }).format(date);
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+    private tournamentService: TournamentService,
+  ) {}
 
-    return [
-      { name: 'Coastal Premier League', offset: 0, place: 'Mangaluru, Karnataka' },
-      { name: 'Northside Corporate Cup', offset: 3, place: 'Bengaluru, Karnataka' },
-      { name: 'City Strikers League', offset: 8, place: 'Mysuru, Karnataka' },
-    ].map(({ name, offset, place }) => {
-      const date = dateForOffset(offset);
-      const isToday = date.getTime() === dateForOffset(0).getTime();
-
-      return {
-        name,
-        place,
-        date: formatDate(date),
-        status: isToday ? 'Live' : 'Upcoming',
-      };
-    });
+  ngOnInit() {
+    this.isLoggedIn = this.authService.isAuthenticated() && !this.authService.isTokenExpired();
+    this.loadAuctions();
   }
 
-  constructor(private router: Router) {}
+  formatAuctionDate(date: string): string {
+    const parsedDate = new Date(`${date}T00:00:00`);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return date;
+    }
+
+    return new Intl.DateTimeFormat('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(parsedDate);
+  }
+
+  formatAuctionStatus(status: Tournament['status']): string {
+    return status === 'ONGOING' ? 'Live' : status === 'UPCOMING' ? 'Upcoming' : 'Completed';
+  }
 
   ngAfterViewInit() {
     const observer = new IntersectionObserver(
@@ -63,6 +69,10 @@ export class Home implements AfterViewInit {
     this.router.navigate(['/signup']);
   }
 
+  goToDashboard() {
+    this.router.navigate(['/admin']);
+  }
+
   scrollTo(id: string) {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -71,5 +81,19 @@ export class Home implements AfterViewInit {
 
   toggleMenu() {
     this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  private loadAuctions(): void {
+    this.tournamentService.getUpcoming().subscribe({
+      next: (auctions) => {
+        this.auctions = auctions.filter((auction) => auction.status !== 'COMPLETED');
+        this.auctionsLoading = false;
+      },
+      error: (error) => {
+        console.error('Unable to load upcoming tournaments.', error);
+        this.auctionsLoading = false;
+        this.auctionsError = 'Auctions are temporarily unavailable.';
+      },
+    });
   }
 }

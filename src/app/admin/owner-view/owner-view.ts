@@ -8,7 +8,7 @@ import { OwnerViewService } from '../../core/services/owner-view.service';
 import { AuctionPlayerService } from '../../core/services/auction-player.service';
 import { AuctionEventService } from '../../core/services/auction-event.service';
 import { TeamService } from '../../core/services/team.service';
-import { NormalizePhotoUrlPipe } from '../../core/pipes/normalize-photo-url.pipe';
+import { NormalizePhotoUrlCachedPipe } from '../../core/pipes/normalize-photo-url-cached.pipe';
 import {
   AuctionPlayer,
   OwnerViewResponse,
@@ -19,7 +19,7 @@ import {
 @Component({
   selector: 'app-owner-view',
   standalone: true,
-  imports: [CommonModule, NormalizePhotoUrlPipe],
+  imports: [CommonModule, NormalizePhotoUrlCachedPipe],
   templateUrl: './owner-view.html',
   styleUrls: ['./owner-view.scss'],
 })
