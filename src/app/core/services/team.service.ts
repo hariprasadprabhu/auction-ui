@@ -35,14 +35,6 @@ export class TeamService {
       .pipe(map((list) => list.map((p) => this.mapTeamPurse(p))));
   }
 
-  getTeamPurse(tournamentId: number, teamId: number): Observable<TeamPurse> {
-    return this.http
-      .get<TeamPurse>(
-        `${this.apiUrl}/tournaments/${tournamentId}/teams/${teamId}/purse`,
-      )
-      .pipe(map((p) => this.mapTeamPurse(p)));
-  }
-
   create(tournamentId: number, request: CreateTeamRequest): Observable<Team> {
     const body = this.shouldUseFormData(request)
       ? this.buildFormData(request)

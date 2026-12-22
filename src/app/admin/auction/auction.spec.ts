@@ -41,6 +41,7 @@ describe('Auction', () => {
             getByTournament: () => of([]),
             sell: () => of({}),
             markUnsold: () => of({}),
+            requeueUnsold: () => of({ requeued: 1, message: 'Requeued' }),
           },
         },
         {
@@ -56,7 +57,6 @@ describe('Auction', () => {
           useValue: {
             getByTournament: () => of([]),
             getTeamPurses: () => of([]),
-            getTeamPurse: () => of({}),
           },
         },
         {
@@ -98,6 +98,7 @@ describe('Auction', () => {
     component.auctionStarted = true;
     component.currentBid = 20;
     component.currentBiddingTeam = null;
+    (component as any).tournamentId = 1;
   });
 
   it('should trigger the corresponding team when a numeric key is pressed', () => {
@@ -131,6 +132,76 @@ describe('Auction', () => {
     expect(component.markUnsold).toHaveBeenCalledTimes(1);
   });
 
+  it('should refresh all team purses before completing a sale', () => {
+    const teamService = TestBed.inject(TeamService);
+    const auctionPlayerService = TestBed.inject(AuctionPlayerService);
+    const updatedPurses = [
+      createTeamPurse(1, 0, 0),
+      createTeamPurse(2, 100, 1),
+    ];
+    vi.spyOn(auctionPlayerService, 'sell').mockReturnValue(of({
+      ...component.currentPlayer!,
+      auctionStatus: 'SOLD',
+      soldToTeamId: component.teams[0].id,
+      soldPrice: component.currentBid,
+    }));
+    const refreshSpy = vi.spyOn(teamService, 'getTeamPurses')
+      .mockReturnValue(of(updatedPurses));
+    component.currentBiddingTeam = component.teams[0];
+
+    component.markSold();
+
+    expect(refreshSpy).toHaveBeenCalledWith(1);
+    expect(component.canTeamPlaceNextBid(component.teams[0])).toBe(false);
+    expect(component.canTeamPlaceNextBid(component.teams[1])).toBe(true);
+    expect(component.showSoldOverlay).toBe(true);
+    expect(component.processingOverlay).toBe(false);
+  });
+
+  it('should refresh all team purses after marking a player unsold', () => {
+    const teamService = TestBed.inject(TeamService);
+    const updatedPurses = [
+      createTeamPurse(1, 0, 0),
+      createTeamPurse(2, 100, 1),
+    ];
+    const refreshSpy = vi.spyOn(teamService, 'getTeamPurses')
+      .mockReturnValue(of(updatedPurses));
+    component.currentBiddingTeam = null;
+
+    component.markUnsold();
+
+    expect(refreshSpy).toHaveBeenCalledWith(1);
+    expect(component.canTeamPlaceNextBid(component.teams[0])).toBe(false);
+    expect(component.canTeamPlaceNextBid(component.teams[1])).toBe(true);
+    expect(component.showUnsoldOverlay).toBe(true);
+    expect(component.processingOverlay).toBe(false);
+  });
+
+  it('should refresh all team purses after requeuing unsold players', () => {
+    const teamService = TestBed.inject(TeamService);
+    const auctionPlayerService = TestBed.inject(AuctionPlayerService);
+    const updatedPurses = [
+      createTeamPurse(1, 0, 0),
+      createTeamPurse(2, 100, 1),
+    ];
+    vi.spyOn(auctionPlayerService, 'getByTournament').mockReturnValue(of([
+      {
+        ...component.players[0],
+        auctionStatus: 'AVAILABLE',
+      },
+    ]));
+    const refreshSpy = vi.spyOn(teamService, 'getTeamPurses')
+      .mockReturnValue(of(updatedPurses));
+
+    component.reQueueUnsoldPlayers();
+    component.confirmAction();
+
+    expect(refreshSpy).toHaveBeenCalledWith(1);
+    expect(component.canTeamPlaceNextBid(component.teams[0])).toBe(false);
+    expect(component.canTeamPlaceNextBid(component.teams[1])).toBe(true);
+    expect(component.processingOverlay).toBe(false);
+  });
+
   it('should shuffle player order when resuming an auction with unfinished players', () => {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     component.tournament = { date: tomorrow } as any;
@@ -147,3 +218,21 @@ describe('Auction', () => {
     expect(component.auctionStarted).toBe(true);
   });
 });
+
+function createTeamPurse(teamId: number, availableForBidding: number, remainingSlots: number) {
+  return {
+    id: teamId,
+    teamId,
+    teamNumber: String(teamId),
+    teamName: `Team ${teamId}`,
+    tournamentId: 1,
+    initialPurse: 100,
+    currentPurse: 100,
+    purseUsed: 100 - availableForBidding,
+    maxBidPerPlayer: 100,
+    reservedFund: 0,
+    availableForBidding,
+    playersBought: remainingSlots === 0 ? 11 : 10,
+    remainingSlots,
+  };
+}

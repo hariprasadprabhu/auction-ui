@@ -435,15 +435,13 @@ export class Auction implements OnInit, OnDestroy {
           player.soldToTeamId = updated.soldToTeamId;
           player.soldToTeamName = updated.soldToTeamName;
           player.soldPrice = updated.soldPrice;
-          this.refreshTeamPurse(this.currentBiddingTeam!.id, 'sold');
-          
-          // Hide processing overlay and show result overlay
-          this.processingOverlay = false;
-          this.showSoldOverlay = true;
-          this.overlayInteractive = false;
-          this.auctionEventService.notifyAuctionUpdate(this.tournamentId);
-          
-          this.cdr.markForCheck();
+          this.refreshTeamPurses('sold', () => {
+            this.processingOverlay = false;
+            this.showSoldOverlay = true;
+            this.overlayInteractive = false;
+            this.auctionEventService.notifyAuctionUpdate(this.tournamentId);
+            this.cdr.markForCheck();
+          });
         },
         error: (err: HttpErrorResponse) => {
           // Hide processing overlay on error
@@ -468,17 +466,13 @@ export class Auction implements OnInit, OnDestroy {
     this.auctionPlayerService.markUnsold(player.id).subscribe({
       next: () => {
         player.auctionStatus = 'UNSOLD';
-        if (this.currentBiddingTeam?.id) {
-          this.refreshTeamPurse(this.currentBiddingTeam.id, 'unsold');
-        }
-        
-        // Hide processing overlay and show result overlay
-        this.processingOverlay = false;
-        this.showUnsoldOverlay = true;
-        this.overlayInteractive = false;
-        this.auctionEventService.notifyAuctionUpdate(this.tournamentId);
-        
-        this.cdr.markForCheck();
+        this.refreshTeamPurses('unsold', () => {
+          this.processingOverlay = false;
+          this.showUnsoldOverlay = true;
+          this.overlayInteractive = false;
+          this.auctionEventService.notifyAuctionUpdate(this.tournamentId);
+          this.cdr.markForCheck();
+        });
       },
       error: (err: HttpErrorResponse) => {
         // Hide processing overlay on error
@@ -661,35 +655,52 @@ export class Auction implements OnInit, OnDestroy {
     return null;
   }
 
-  private refreshTeamPurse(teamId: number, action: 'sold' | 'unsold'): void {
-    const previous = this.teamPurseByTeamId.get(teamId);
-    this.teamService.getTeamPurse(this.tournamentId, teamId).subscribe({
-      next: (purse) => {
-        this.teamPurseByTeamId.set(teamId, purse);
-        this.teamPurses = this.teamPurses.some((p) => p.teamId === purse.teamId)
-          ? this.teamPurses.map((p) => (p.teamId === purse.teamId ? purse : p))
-          : [...this.teamPurses, purse];
+  private refreshTeamPurses(
+    action: 'sold' | 'unsold' | 'requeue',
+    onComplete: () => void,
+  ): void {
+    const previous = new Map(this.teamPurseByTeamId);
+    this.teamService.getTeamPurses(this.tournamentId).subscribe({
+      next: (purses) => {
+        this.teamPurses = purses;
+        this.teamPurseByTeamId.clear();
+        purses.forEach((purse) => this.teamPurseByTeamId.set(purse.teamId, purse));
 
-        const from = previous?.availableForBidding;
-        const to = purse.availableForBidding;
-        if (from !== undefined && from !== to) {
+        const changedTeam = this.currentBiddingTeam
+          ? purses.find((purse) => purse.teamId === this.currentBiddingTeam?.id)
+          : undefined;
+        const previousPurse = changedTeam
+          ? previous.get(changedTeam.teamId)
+          : undefined;
+        const from = previousPurse?.availableForBidding;
+        const to = changedTeam?.availableForBidding;
+        if (
+          changedTeam &&
+          from !== undefined &&
+          to !== undefined &&
+          from !== to
+        ) {
           const direction = to > from ? 'increased' : 'decreased';
-          this.budgetNotification = `${purse.teamName} budget ${direction}: ₹${from}L → ₹${to}L after ${action}.`;
-        } else {
-          this.budgetNotification = `${purse.teamName} purse refreshed after ${action}.`;
+          this.budgetNotification = `${changedTeam.teamName} budget ${direction}: ₹${from}L → ₹${to}L after ${action}.`;
+        } else if (changedTeam) {
+          this.budgetNotification = `${changedTeam.teamName} purse refreshed after ${action}.`;
         }
 
         setTimeout(() => {
           this.budgetNotification = null;
           this.cdr.markForCheck();
         }, 4000);
+        onComplete();
         this.cdr.markForCheck();
       },
       error: (err: HttpErrorResponse) => {
+        this.teamPurses = [];
+        this.teamPurseByTeamId.clear();
         this.validationError = this.getHttpErrorMessage(
           err,
           'Failed to refresh team purse after auction update.',
         );
+        onComplete();
         this.cdr.markForCheck();
       },
     });
@@ -883,8 +894,6 @@ export class Auction implements OnInit, OnDestroy {
             // Fetch fresh player data from DB to sync status updates
             this.auctionPlayerService.getByTournament(this.tournamentId).subscribe({
               next: (allPlayers) => {
-                this.processingOverlay = false;
-
                 // Separate sold/auctioned players from newly available ones
                 const nonAvailable = allPlayers.filter(p => p.auctionStatus !== 'AVAILABLE');
                 const available = allPlayers.filter(p => p.auctionStatus === 'AVAILABLE');
@@ -895,22 +904,26 @@ export class Auction implements OnInit, OnDestroy {
                 // Rebuild the players array: done players first, then shuffled available
                 this.players = [...nonAvailable, ...available];
 
-                this.noUnsoldAvailable = false;
-                this.auctionComplete = false;
+                this.refreshTeamPurses('requeue', () => {
+                  this.processingOverlay = false;
+                  this.noUnsoldAvailable = false;
+                  this.auctionComplete = false;
 
-                // Point to the first AVAILABLE player (now randomly placed)
-                const firstAvailableIndex = this.players.findIndex(p => p.auctionStatus === 'AVAILABLE');
+                  // Point to the first AVAILABLE player (now randomly placed)
+                  const firstAvailableIndex = this.players.findIndex(p => p.auctionStatus === 'AVAILABLE');
 
-                if (firstAvailableIndex === -1) {
-                  this.noUnsoldAvailable = true;
-                } else {
-                  this.currentIndex = firstAvailableIndex;
-                  this.initBid();
-                  this.showUnsoldOverlay = false;
-                  this.overlayInteractive = false;
-                }
+                  if (firstAvailableIndex === -1) {
+                    this.noUnsoldAvailable = true;
+                  } else {
+                    this.currentIndex = firstAvailableIndex;
+                    this.initBid();
+                    this.showUnsoldOverlay = false;
+                    this.overlayInteractive = false;
+                  }
 
-                this.cdr.markForCheck();
+                  this.auctionEventService.notifyAuctionUpdate(this.tournamentId);
+                  this.cdr.markForCheck();
+                });
               },
               error: () => {
                 this.processingOverlay = false;
