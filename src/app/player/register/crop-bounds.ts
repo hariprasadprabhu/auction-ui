@@ -24,6 +24,19 @@ export function getCropMovementBounds(width: number, height: number, zoom: numbe
   };
 }
 
+export function getCropPreviewDimensions(width: number, height: number) {
+  if (!width || !height) {
+    return { width: 0, height: 0 };
+  }
+
+  const fitScale = Math.max(CROP_VIEWPORT_SIZE / width, CROP_VIEWPORT_SIZE / height);
+
+  return {
+    width: width * fitScale,
+    height: height * fitScale,
+  };
+}
+
 export function clampCropValue(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { isAuctionDatePast } from '../../core/utils/auction-date';
-import { clampCropValue, getCropMovementBounds, getNativeCropBounds } from './crop-bounds';
+import {
+  clampCropValue,
+  getCropMovementBounds,
+  getCropPreviewDimensions,
+  getNativeCropBounds,
+} from './crop-bounds';
 
 describe('Register crop bounds', () => {
   it('should keep crop translation inside the crop bounds for large images', () => {
@@ -39,6 +44,13 @@ describe('Register crop bounds', () => {
     expect(crop.outputSize).toBe(900);
     expect(crop.sourceX).toBe(150);
     expect(crop.sourceY).toBe(0);
+  });
+
+  it('should display the image at the same scale used for export', () => {
+    const preview = getCropPreviewDimensions(1200, 900);
+
+    expect(preview.width).toBe(400);
+    expect(preview.height).toBe(300);
   });
 
   it('should map the visible crop position after zooming', () => {

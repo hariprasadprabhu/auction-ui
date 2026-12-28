@@ -10,7 +10,12 @@ import { RateLimiterService } from '../../core/services/rate-limiter.service';
 import { CloudinaryImageService } from '../../core/services/cloudinary-image.service';
 import { Tournament, RegistrationFieldConfig } from '../../models';
 import { formatDateOnlyLocal, isAuctionDatePast as isPastAuctionDate } from '../../core/utils/auction-date';
-import { clampCropValue, getCropMovementBounds, getNativeCropBounds } from './crop-bounds';
+import {
+  clampCropValue,
+  getCropMovementBounds,
+  getCropPreviewDimensions,
+  getNativeCropBounds,
+} from './crop-bounds';
 
 @Component({
   selector: 'app-register',
@@ -218,6 +223,10 @@ export class Register implements OnInit, OnDestroy {
 
   private getCropMovementBounds() {
     return getCropMovementBounds(this.cropImageDimensions.width, this.cropImageDimensions.height, this.cropZoom);
+  }
+
+  get cropPreviewDimensions() {
+    return getCropPreviewDimensions(this.cropImageDimensions.width, this.cropImageDimensions.height);
   }
 
   private clampCropPosition() {
