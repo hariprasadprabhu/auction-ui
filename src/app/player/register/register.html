@@ -117,6 +117,8 @@
                     *ngIf="cropImageSource"
                     [src]="cropImageSource"
                     alt="Crop preview"
+                    [style.width.px]="cropPreviewDimensions.width"
+                    [style.height.px]="cropPreviewDimensions.height"
                     [style.transform]="'translate(' + cropX + 'px, ' + cropY + 'px) scale(' + cropZoom + ')'"
                     [style.transform-origin]="'center center'"
                   />

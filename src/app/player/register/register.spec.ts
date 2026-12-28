@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { isAuctionDatePast } from '../../core/utils/auction-date';
-import { clampCropValue, getCropMovementBounds } from './crop-bounds';
+import {
+  clampCropValue,
+  getCropMovementBounds,
+  getCropPreviewDimensions,
+  getNativeCropBounds,
+} from './crop-bounds';
 
 describe('Register crop bounds', () => {
   it('should keep crop translation inside the crop bounds for large images', () => {
@@ -31,6 +36,29 @@ describe('Register crop bounds', () => {
     expect(bounds.minX).toBeLessThan(0);
     expect(Math.abs(bounds.maxY)).toBe(0);
     expect(Math.abs(bounds.minY)).toBe(0);
+  });
+
+  it('should preserve native source pixels when cropping', () => {
+    const crop = getNativeCropBounds(1200, 900, 1, 0, 0);
+
+    expect(crop.outputSize).toBe(900);
+    expect(crop.sourceX).toBe(150);
+    expect(crop.sourceY).toBe(0);
+  });
+
+  it('should display the image at the same scale used for export', () => {
+    const preview = getCropPreviewDimensions(1200, 900);
+
+    expect(preview.width).toBe(400);
+    expect(preview.height).toBe(300);
+  });
+
+  it('should map the visible crop position after zooming', () => {
+    const crop = getNativeCropBounds(1200, 900, 2, 250, 0);
+
+    expect(crop.outputSize).toBe(450);
+    expect(crop.sourceX).toBe(0);
+    expect(crop.sourceY).toBe(225);
   });
 });
 
