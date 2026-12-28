@@ -27,3 +27,29 @@ export function getCropMovementBounds(width: number, height: number, zoom: numbe
 export function clampCropValue(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
+
+export function getNativeCropBounds(
+  width: number,
+  height: number,
+  zoom: number,
+  offsetX: number,
+  offsetY: number
+) {
+  if (!width || !height) {
+    return { sourceX: 0, sourceY: 0, outputSize: 1 };
+  }
+
+  const safeZoom = Number.isFinite(zoom) && zoom > 0 ? zoom : CROP_ZOOM_MIN;
+  const fitScale = Math.max(CROP_VIEWPORT_SIZE / width, CROP_VIEWPORT_SIZE / height) * safeZoom;
+  const sourceSize = CROP_VIEWPORT_SIZE / fitScale;
+  const outputSize = Math.max(1, Math.floor(sourceSize));
+  const centeredCropOffset = (sourceSize - outputSize) / 2;
+  const sourceX = width / 2 - sourceSize / 2 - offsetX / fitScale + centeredCropOffset;
+  const sourceY = height / 2 - sourceSize / 2 - offsetY / fitScale + centeredCropOffset;
+
+  return {
+    sourceX: clampCropValue(Math.round(sourceX), 0, width - outputSize),
+    sourceY: clampCropValue(Math.round(sourceY), 0, height - outputSize),
+    outputSize,
+  };
+}

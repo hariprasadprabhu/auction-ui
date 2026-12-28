@@ -10,7 +10,7 @@ import { RateLimiterService } from '../../core/services/rate-limiter.service';
 import { CloudinaryImageService } from '../../core/services/cloudinary-image.service';
 import { Tournament, RegistrationFieldConfig } from '../../models';
 import { formatDateOnlyLocal, isAuctionDatePast as isPastAuctionDate } from '../../core/utils/auction-date';
-import { CROP_VIEWPORT_SIZE, clampCropValue, getCropMovementBounds } from './crop-bounds';
+import { clampCropValue, getCropMovementBounds, getNativeCropBounds } from './crop-bounds';
 
 @Component({
   selector: 'app-register',
@@ -332,18 +332,16 @@ export class Register implements OnInit, OnDestroy {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        const outputSize = 1024;
-        const circleRadius = outputSize / 2;
-
-        const fitScale = Math.min(CROP_VIEWPORT_SIZE / img.width, CROP_VIEWPORT_SIZE / img.height) * zoom;
-        const renderedWidth = img.width * fitScale;
-        const renderedHeight = img.height * fitScale;
-        const drawX = (CROP_VIEWPORT_SIZE - renderedWidth) / 2 + offsetX;
-        const drawY = (CROP_VIEWPORT_SIZE - renderedHeight) / 2 + offsetY;
-
+        const { sourceX, sourceY, outputSize } = getNativeCropBounds(
+          img.width,
+          img.height,
+          zoom,
+          offsetX,
+          offsetY
+        );
         const cropCanvas = document.createElement('canvas');
-        cropCanvas.width = CROP_VIEWPORT_SIZE;
-        cropCanvas.height = CROP_VIEWPORT_SIZE;
+        cropCanvas.width = outputSize;
+        cropCanvas.height = outputSize;
 
         const cropCtx = cropCanvas.getContext('2d');
         if (!cropCtx) {
@@ -351,36 +349,31 @@ export class Register implements OnInit, OnDestroy {
           return;
         }
 
-        cropCtx.clearRect(0, 0, CROP_VIEWPORT_SIZE, CROP_VIEWPORT_SIZE);
         cropCtx.beginPath();
-        cropCtx.arc(CROP_VIEWPORT_SIZE / 2, CROP_VIEWPORT_SIZE / 2, CROP_VIEWPORT_SIZE / 2, 0, Math.PI * 2);
+        cropCtx.arc(outputSize / 2, outputSize / 2, outputSize / 2, 0, Math.PI * 2);
         cropCtx.clip();
-        cropCtx.drawImage(img, drawX, drawY, renderedWidth, renderedHeight);
+        cropCtx.drawImage(
+          img,
+          sourceX,
+          sourceY,
+          outputSize,
+          outputSize,
+          0,
+          0,
+          outputSize,
+          outputSize
+        );
 
-        const finalCanvas = document.createElement('canvas');
-        finalCanvas.width = outputSize;
-        finalCanvas.height = outputSize;
-
-        const finalCtx = finalCanvas.getContext('2d');
-        if (!finalCtx) {
-          reject(new Error('Final canvas context unavailable.'));
-          return;
-        }
-
-        finalCtx.clearRect(0, 0, outputSize, outputSize);
-        finalCtx.beginPath();
-        finalCtx.arc(circleRadius, circleRadius, circleRadius, 0, Math.PI * 2);
-        finalCtx.closePath();
-        finalCtx.clip();
-        finalCtx.drawImage(cropCanvas, 0, 0, outputSize, outputSize);
-
-        finalCanvas.toBlob((blob) => {
+        cropCanvas.toBlob((blob) => {
           if (!blob) {
             reject(new Error('Could not generate cropped photo.'));
             return;
           }
 
-          const file = new File([blob], fileName || 'cropped-player-photo.png', {
+          const croppedName = fileName
+            ? `${fileName.replace(/\.[^.]+$/, '')}.png`
+            : 'cropped-player-photo.png';
+          const file = new File([blob], croppedName, {
             type: 'image/png',
           });
           resolve(file);
